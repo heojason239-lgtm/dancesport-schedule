@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>댄스스포츠 행사 · 파티 일정표</title>
+<meta name="description" content="전국 댄스스포츠 파티·대회 일정을 월별로 한눈에 보고, 카톡·카페 공유용 텍스트로 바로 복사하세요.">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="댄스 일정표">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface-2: #EFEEE9;
+    --text: #14202E;
+    --text-sub: #66707C;
+    --line: rgba(20, 32, 46, 0.10);
+    --accent: #14294A;
+    --accent-soft: rgba(20, 41, 74, 0.09);
+    --gold: #A8802F;
+    --gold-soft: rgba(168, 128, 47, 0.15);
+    --comp: #2F6E8F;
+    --comp-soft: rgba(47, 110, 143, 0.12);
+    --navy-1: #0D1B2A;
+    --navy-2: #152842;
+    --champagne: #E3C07B;
+    --shadow: 0 4px 16px rgba(20, 32, 46, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121013;
+      --surface: #1C181E;
+      --surface-2: #252028;
+      --text: #F4EFF2;
+      --text-sub: #A59BA1;
+      --line: rgba(255, 255, 255, 0.10);
+      --accent: #9DC0EA;
+      --accent-soft: rgba(157, 192, 234, 0.16);
+      --gold: #DFB05C;
+      --gold-soft: rgba(223, 176, 92, 0.16);
+      --comp: #82C6DC;
+      --comp-soft: rgba(130, 198, 220, 0.16);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, #0D1B2A 0%, #152842 55%, #102036 100%);
+    color: #FFFDF9;
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 10px 28px rgba(13, 27, 42, 0.28);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -28px; top: -28px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 1px solid rgba(227, 192, 123, 0.26);
+    background: radial-gradient(circle, rgba(227,192,123,0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .hero-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #E3C07B;
+    background: rgba(255, 255, 255, 0.10);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .year-switch {
+    display: inline-flex;
+    background: rgba(0, 0, 0, 0.24);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .year-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(255,255,255,0.75);
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .year-btn.active {
+    background: #E3C07B;
+    color: #0D1B2A;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgba(227, 192, 123, 0.86);
+  }
+
+  /* Month Strip */
+  .month-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .month-bar::-webkit-scrollbar { display: none; }
+  .month-pill {
+    flex: 0 0 auto;
+    position: relative;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-sub);
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .month-pill.active {
+    background: var(--accent);
+    color: #FFF;
+    border-color: var(--accent);
+  }
+  .month-pill .cnt {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  .month-pill.active .cnt {
+    background: rgba(255,255,255,0.22);
+    color: #FFF;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .search-box {
+    flex: 1 1 180px;
+    min-width: 0;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+  .search-box input:focus {
+    border-color: var(--accent);
+  }
+
+  /* Summary & Quick Copy */
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .summary-strip strong { color: var(--accent); }
+  .copy-inline {
+    border: 0;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Event Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .date-col {
+    flex: 0 0 54px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .date-col .day {
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .date-col .dow {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .date-col .dow.sun { color: #D1344A; }
+  .date-col .dow.sat { color: #2B6CB0; }
+
+  .info-col {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .tag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .tag.party { background: var(--accent-soft); color: var(--accent); }
+  .tag.comp { background: var(--comp-soft); color: var(--comp); }
+
+  .fav-btn {
+    border: 0;
+    background: transparent;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 4px;
+    color: var(--text-sub);
+  }
+  .fav-btn.on { color: #E5A00D; }
+
+  .title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: keep-all;
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+  .meta-row {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .meta-row span.lbl {
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: var(--text);
+    opacity: 0.72;
+  }
+  .tel-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* Empty */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 16px;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+    color: var(--text-sub);
+    font-size: 14px;
+  }
+  .empty a {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFF;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    z-index: 20;
+  }
+  .bottom-inner {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    gap: 8px;
+  }
+  .btn-primary {
+    flex: 1;
+    border: 0;
+    background: linear-gradient(135deg, #0D1B2A 0%, #1B3557 100%);
+    color: #F3DFB4;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-secondary {
+    flex: 0 0 auto;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(27, 24, 26, 0.92);
+    color: #FFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 30;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Export Sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+    padding: 16px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 640px;
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .sheet-close {
+    border: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sheet textarea {
+    width: 100%;
+    height: 260px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: none;
+  }
+  .sheet-hint {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="hero-badge">DANCESPORT NEWS · LIVE SCHEDULE</span>
+      <div class="year-switch" role="tablist" aria-label="연도 선택">
+        <button class="year-btn active" data-year="2026">2026</button>
+        <button class="year-btn" data-year="2027">2027</button>
+      </div>
+    </div>
+    <h1>댄스스포츠 파티 · 대회 일정표</h1>
+    <p>월별로 한눈에 보고, 버튼 하나로 카톡·카페 공유용 텍스트를 바로 복사하세요.</p>
+  </header>
+
+  <nav class="month-bar" id="monthBar" aria-label="월 선택"></nav>
+
+  <div class="controls">
+    <div class="filter-row" id="filterRow">
+      <button class="chip active" data-cat="all">전체</button>
+      <button class="chip" data-cat="party">파티</button>
+      <button class="chip" data-cat="comp">대회</button>
+      <button class="chip" data-cat="fav">★ 내 일정</button>
+    </div>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="학원명 · 지역 · 키워드 검색" />
+    </div>
+  </div>
+
+  <div class="summary-strip">
+    <div id="summaryText">일정을 불러오는 중...</div>
+    <button class="copy-inline" id="copyMonthBtn">📋 이 달 복사</button>
+  </div>
+
+  <main class="grid" id="eventGrid"></main>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <button class="btn-primary" id="copyAllBtn">📤 이 달 일정 한 번에 복사</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="sheet-backdrop" id="exportSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="exportTitle">일정 내보내기</h3>
+      <button class="sheet-close" id="closeSheetBtn">닫기</button>
+    </div>
+    <div class="sheet-hint">아래 글자를 길게 눌러서 전체 선택 후 복사하거나, 파일로 저장해 보세요.</div>
+    <textarea id="exportArea" readonly></textarea>
+    <a id="downloadTxtLink" class="btn-primary" style="text-decoration:none;" download="dancesport-schedule.txt">📄 텍스트 파일(.txt)로 내보내기</a>
+  </div>
+</div>
+
+<script>
+const EVENTS = [
+  // 2026년 12월
+  { id: "2026-12-10-jungnang", year: 2026, month: 12, day: 10, dow: "목", cat: "party", title: "중랑구댄스스포츠연맹 송년파티", time: "17:00 ~ 20:00", place: "퀸라이브댄스 (동대문구 천호대로 451, 장한평역 4번출구 350m)", ticket: "문의", phone: "010-5317-2500" },
+  { id: "2026-12-12-infinity", year: 2026, month: 12, day: 12, dow: "토", cat: "party", title: "인피니티(김기환·박예랑) 연말파티", time: "13:00 ~ 17:00", place: "강남구 논현동 210-1", ticket: "2만 원", phone: "010-4714-7157" },
+  { id: "2026-12-12-grace", year: 2026, month: 12, day: 12, dow: "토", cat: "party", title: "그레이스(김진웅·강세나) 댄스아카데미 연말파티", time: "14:30 ~", place: "동대문구 고미술로 12, 2·3층 (답십리·신답역)", ticket: "7만 원 (뷔페석식 포함)", phone: "" },
+  { id: "2026-12-12-choi", year: 2026, month: 12, day: 12, dow: "토", cat: "party", title: "최희원 댄스파티", time: "카페 공지 참조", place: "댄스스포츠 뉴스 '댄스파티공지(매월)'", ticket: "문의", phone: "" },
+  { id: "2026-12-12-hanam", year: 2026, month: 12, day: 12, dow: "토", cat: "comp", title: "2026 하남시 댄스스포츠연맹 회장배", time: "종일", place: "하남시 (상세 요강 카페 공지)", ticket: "대회", phone: "" },
+  { id: "2026-12-13-ballflat", year: 2026, month: 12, day: 13, dow: "일", cat: "party", title: "볼플렛 위브소셜파티 (매월 2째주 일요일)", time: "정기 파티", place: "댄스스포츠 뉴스 '댄스파티공지(매월)'", ticket: "문의", phone: "" },
+  { id: "2026-12-13-sensation", year: 2026, month: 12, day: 13, dow: "일", cat: "comp", title: "워커힐 센세이션(Sensation) 프로암·매니아·쇼케이스 · 슈니트패션쇼", time: "종일", place: "워커힐", ticket: "대회/쇼케이스", phone: "" },
+  { id: "2026-12-18-kukje", year: 2026, month: 12, day: 18, dow: "금", cat: "party", title: "국제댄스스포츠학원 송년파티", time: "15:00 ~ 20:00", place: "공단무도장 뒤 슈마컬렉션 건물 5층", ticket: "3만 원 (뷔페)", phone: "010-452-2984" },
+  { id: "2026-12-19-happystep", year: 2026, month: 12, day: 19, dow: "토", cat: "party", title: "해피스텝클럽(김정곤·조아라) 19주년 송년파티", time: "12:00 ~", place: "안양역 앞 일번가댄스학원", ticket: "2만 원", phone: "010-9233-2452" },
+  { id: "2026-12-19-wedance", year: 2026, month: 12, day: 19, dow: "토", cat: "party", title: "위 댄스클럽(임청·이영) 송년파티", time: "12:00 ~", place: "안산시 사동 1457-3", ticket: "3만 원", phone: "010-2433-9750" },
+  { id: "2026-12-19-gyeonggi", year: 2026, month: 12, day: 19, dow: "토", cat: "party", title: "경기교육댄스스포츠연맹 송년파티", time: "14:00 ~ 17:00", place: "용인중앙시장 내", ticket: "문의", phone: "010-2466-0336" },
+  { id: "2026-12-20-laluce", year: 2026, month: 12, day: 20, dow: "일", cat: "party", title: "라루체(백문종·정명숙) 연말파티", time: "12:00 ~", place: "강남구 효령로77길 18 B1", ticket: "5만 원 (디너 포함)", phone: "02-548-1560" },
+  { id: "2026-12-20-kimdongsu", year: 2026, month: 12, day: 20, dow: "일", cat: "party", title: "김동수&장미리 댄스스튜디오 연말파티", time: "13:00 ~ 17:00", place: "구로구 디지털로 32길 97-28 3층", ticket: "2만 원", phone: "02-856-1210" },
+  { id: "2026-12-20-nostalgia", year: 2026, month: 12, day: 20, dow: "일", cat: "party", title: "노스탈쟈 스페이스클럽 송년파티 '블랙풀'", time: "카페 공지 참조", place: "스페이스클럽 (400만 원 상당 상품)", ticket: "문의", phone: "" },
+  { id: "2026-12-27-baum", year: 2026, month: 12, day: 27, dow: "일", cat: "party", title: "바움클럽(장혜미 댄스스포츠) 송년파티", time: "13:00 ~", place: "안양시 만안구 박달동 932-2 2층", ticket: "문의", phone: "010-2470-2083" },
+
+  // 2027년 1월 ~ 12월
+  { id: "2027-01-03-milko", year: 2027, month: 1, day: 3, dow: "일", cat: "party", title: "밀코댄스 신년파티 (개원 10주년 기념)", time: "13:00 ~", place: "인천 부평동 431-48, 3층", ticket: "3만 원", phone: "010-3177-6674" },
+  { id: "2027-01-03-stay", year: 2027, month: 1, day: 3, dow: "일", cat: "party", title: "청주 스테이 댄스스포츠학원 신년파티", time: "11:00 ~ 16:00", place: "청주시 상당구 상당로 114-1", ticket: "문의", phone: "010-5546-8004" },
+  { id: "2027-01-17-sujung", year: 2027, month: 1, day: 17, dow: "일", cat: "party", title: "수정댄스스포츠(전상현) 개원 2주년 기념파티", time: "12:00 ~ 16:00", place: "강동구 천호동 163-13", ticket: "문의", phone: "010-6350-6689" },
+  { id: "2027-01-17-sp", year: 2027, month: 1, day: 17, dow: "일", cat: "party", title: "S&P 댄스스튜디오(대구) 신년파티", time: "12:00 ~", place: "대구 달서구 구마로 11길 88, 5층", ticket: "트라이얼", phone: "010-4528-6044" },
+  { id: "2027-02-21-jeju", year: 2027, month: 2, day: 21, dow: "일", cat: "party", title: "제주 이정의 탑댄스스포츠 20주년 파티", time: "13:00 ~ 18:00", place: "제주시 중앙로 265, 성우빌딩 B1", ticket: "2만 원", phone: "010-4447-5763" },
+  { id: "2027-03-06-koreaopen", year: 2027, month: 3, day: 6, dow: "토", cat: "comp", title: "코리아오픈 (1일차)", time: "종일", place: "상세 요강 추후 공지", ticket: "대회", phone: "" },
+  { id: "2027-03-07-koreaopen", year: 2027, month: 3, day: 7, dow: "일", cat: "comp", title: "코리아오픈 (2일차)", time: "종일", place: "상세 요강 추후 공지", ticket: "대회", phone: "" },
+  { id: "2027-03-14-sacheon", year: 2027, month: 3, day: 14, dow: "일", cat: "comp", title: "사천시장배 댄스스포츠대회", time: "종일", place: "사천시", ticket: "대회", phone: "" },
+  { id: "2027-03-21-ansan", year: 2027, month: 3, day: 21, dow: "일", cat: "comp", title: "안산시장배 · 교육협회대회", time: "종일", place: "안산시", ticket: "대회", phone: "" },
+  { id: "2027-03-28-eunpyeong", year: 2027, month: 3, day: 28, dow: "일", cat: "comp", title: "은평구청장배 댄스스포츠대회", time: "종일", place: "서울 은평구", ticket: "대회", phone: "" },
+  { id: "2027-04-04-edu", year: 2027, month: 4, day: 4, dow: "일", cat: "comp", title: "교육협회대회", time: "종일", place: "상세 요강 추후 공지", ticket: "대회", phone: "" },
+  { id: "2027-04-11-diamond", year: 2027, month: 4, day: 11, dow: "일", cat: "comp", title: "다이아몬드컵", time: "종일", place: "상세 요강 추후 공지", ticket: "대회", phone: "" },
+  { id: "2027-04-18-yongin", year: 2027, month: 4, day: 18, dow: "일", cat: "comp", title: "용인시 · 시민일보배", time: "종일", place: "용인시", ticket: "대회", phone: "" },
+  { id: "2027-04-25-ara", year: 2027, month: 4, day: 25, dow: "일", cat: "comp", title: "ARA대회 (인천)", time: "종일", place: "인천", ticket: "대회", phone: "" },
+  { id: "2027-05-09-dongdaemun", year: 2027, month: 5, day: 9, dow: "일", cat: "comp", title: "동대문구청장배 댄스스포츠대회", time: "종일", place: "서울 동대문구", ticket: "대회", phone: "" },
+  { id: "2027-05-16-jungnang", year: 2027, month: 5, day: 16, dow: "일", cat: "comp", title: "중랑구청장배 댄스스포츠대회", time: "종일", place: "서울 중랑구", ticket: "대회", phone: "" },
+  { id: "2027-05-30-suwon", year: 2027, month: 5, day: 30, dow: "일", cat: "comp", title: "수원특례시장배 댄스스포츠대회", time: "종일", place: "수원시", ticket: "대회", phone: "" },
+  { id: "2027-06-13-guro", year: 2027, month: 6, day: 13, dow: "일", cat: "comp", title: "구로구대회", time: "종일", place: "서울 구로구", ticket: "대회", phone: "" },
+  { id: "2027-06-27-ida", year: 2027, month: 6, day: 27, dow: "일", cat: "comp", title: "IDA 대전대회", time: "종일", place: "대전", ticket: "대회", phone: "" },
+  { id: "2027-07-11-dobong", year: 2027, month: 7, day: 11, dow: "일", cat: "comp", title: "도봉구청장배 · 목포비치컵", time: "종일", place: "서울 도봉구 / 목포", ticket: "대회", phone: "" },
+  { id: "2027-08-22-wdo", year: 2027, month: 8, day: 22, dow: "일", cat: "comp", title: "WDO Worldcup", time: "종일", place: "상세 요강 추후 공지", ticket: "대회", phone: "" },
+  { id: "2027-08-29-dongjak", year: 2027, month: 8, day: 29, dow: "일", cat: "comp", title: "동작구대회", time: "종일", place: "서울 동작구", ticket: "대회", phone: "" },
+  { id: "2027-09-26-nowon", year: 2027, month: 9, day: 26, dow: "일", cat: "comp", title: "제14회 노원구청장배 댄스스포츠대회", time: "종일", place: "서울 노원구", ticket: "대회", phone: "" },
+  { id: "2027-10-17-seongdong", year: 2027, month: 10, day: 17, dow: "일", cat: "comp", title: "성동구청장배 댄스스포츠대회", time: "종일", place: "서울 성동구", ticket: "대회", phone: "" },
+  { id: "2027-10-24-gwanak", year: 2027, month: 10, day: 24, dow: "일", cat: "comp", title: "관악구청장배 댄스스포츠대회", time: "종일", place: "서울 관악구", ticket: "대회", phone: "" },
+  { id: "2027-10-31-songpa", year: 2027, month: 10, day: 31, dow: "일", cat: "comp", title: "제11회 송파구청장배 댄스스포츠대회", time: "종일", place: "서울 송파구", ticket: "대회", phone: "" },
+  { id: "2027-11-28-geumcheon", year: 2027, month: 11, day: 28, dow: "일", cat: "comp", title: "금천구청장배 댄스스포츠대회", time: "종일", place: "서울 금천구", ticket: "대회", phone: "" },
+  { id: "2027-12-05-ida", year: 2027, month: 12, day: 5, dow: "일", cat: "comp", title: "IDA Championship", time: "종일", place: "상세 요강 추후 공지", ticket: "대회", phone: "" }
+];
+
+let state = {
+  year: 2026,
+  month: 12,
+  cat: "all",
+  q: ""
+};
+
+const FAV_PREFIX = "ds_fav_";
+function isFav(id) {
+  try { return localStorage.getItem(FAV_PREFIX + id) === "1"; } catch { return false; }
+}
+function toggleFav(id) {
+  try {
+    if (isFav(id)) localStorage.removeItem(FAV_PREFIX + id);
+    else localStorage.setItem(FAV_PREFIX + id, "1");
+  } catch {}
+  render();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function getFiltered() {
+  const q = state.q.trim().toLowerCase();
+  return EVENTS.filter(ev => {
+    if (ev.year !== state.year) return false;
+    if (ev.month !== state.month) return false;
+    if (state.cat === "party" && ev.cat !== "party") return false;
+    if (state.cat === "comp" && ev.cat !== "comp") return false;
+    if (state.cat === "fav" && !isFav(ev.id)) return false;
+    if (q) {
+      const hay = `${ev.title} ${ev.place} ${ev.ticket}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.day - b.day);
+}
+
+function renderMonths() {
+  const bar = document.getElementById("monthBar");
+  const months = state.year === 2026 ? [12] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  bar.innerHTML = months.map(m => {
+    const cnt = EVENTS.filter(e => e.year === state.year && e.month === m).length;
+    const active = m === state.month ? "active" : "";
+    return `<button class="month-pill ${active}" data-month="${m}">
+      <span>${m}월</span>
+      ${cnt > 0 ? `<span class="cnt">${cnt}</span>` : ""}
+    </button>`;
+  }).join("");
+
+  bar.querySelectorAll(".month-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.month = Number(btn.dataset.month);
+      render();
+    });
+  });
+}
+
+function render() {
+  document.querySelectorAll(".year-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.year) === state.year);
+  });
+  renderMonths();
+
+  const items = getFiltered();
+  const sum = document.getElementById("summaryText");
+  sum.innerHTML = `${state.year}년 ${state.month}월 · 총 <strong>${items.length}건</strong>`;
+
+  const grid = document.getElementById("eventGrid");
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="empty">
+      <div>${state.year}년 ${state.month}월에는 아직 등록된 일정이 없어요.</div>
+      <div style="margin-top:8px;font-size:12.5px;">새 일정이 올라오면 자동으로 채워집니다. 다른 달을 눌러 보세요.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(ev => {
+    const fav = isFav(ev.id);
+    const dowCls = ev.dow === "일" ? "sun" : (ev.dow === "토" ? "sat" : "");
+    const catLabel = ev.cat === "party" ? "파티" : "대회";
+    return `<article class="card">
+      <div class="date-col">
+        <div class="day">${String(ev.day).padStart(2, "0")}</div>
+        <div class="dow ${dowCls}">${ev.month}/${ev.day}(${ev.dow})</div>
+      </div>
+      <div class="info-col">
+        <div class="tag-row">
+          <span class="tag ${ev.cat}">${catLabel}</span>
+          <button class="fav-btn ${fav ? "on" : ""}" data-id="${ev.id}" aria-label="내 일정 저장">${fav ? "★" : "☆"}</button>
+        </div>
+        <h2 class="title">${ev.title}</h2>
+        <div class="meta">
+          ${ev.time ? `<div class="meta-row"><span class="lbl">시간</span><span>${ev.time}</span></div>` : ""}
+          ${ev.place ? `<div class="meta-row"><span class="lbl">장소</span><span>${ev.place}</span></div>` : ""}
+          ${ev.ticket ? `<div class="meta-row"><span class="lbl">입장</span><span>${ev.ticket}</span></div>` : ""}
+          ${ev.phone ? `<div class="meta-row"><span class="lbl">문의</span><a class="tel-link" href="tel:${ev.phone.replace(/[^0-9]/g, "")}">${ev.phone}</a></div>` : ""}
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+
+  grid.querySelectorAll(".fav-btn").forEach(btn => {
+    btn.addEventListener("click", () => toggleFav(btn.dataset.id));
+  });
+}
+
+function buildCopyText(items) {
+  if (!items.length) return "";
+  const header = `[${state.year}년 ${state.month}월 댄스스포츠 파티·대회 일정]\n`;
+  const lines = items.map(ev => {
+    const tag = ev.cat === "party" ? "파티" : "대회";
+    let s = `• ${ev.month}/${ev.day}(${ev.dow}) [${tag}] ${ev.title}`;
+    if (ev.time) s += `\n  시간: ${ev.time}`;
+    if (ev.place) s += `\n  장소: ${ev.place}`;
+    if (ev.ticket) s += ` / ${ev.ticket}`;
+    if (ev.phone) s += `\n  문의: ${ev.phone}`;
+    return s;
+  });
+  return header + "\n" + lines.join("\n\n");
+}
+
+function copyCurrent() {
+  const items = getFiltered();
+  if (!items.length) {
+    showToast("내보낼 일정이 없어요");
+    return;
+  }
+  const text = buildCopyText(items);
+  const done = () => showToast(`${state.month}월 일정 ${items.length}건을 복사했어요!`);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => openExportSheet(text, items.length));
+    return;
+  }
+  openExportSheet(text, items.length);
+}
+
+function openExportSheet(text, count) {
+  document.getElementById("exportTitle").textContent = `${state.year}년 ${state.month}월 일정 (${count}건)`;
+  const area = document.getElementById("exportArea");
+  area.value = text;
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const link = document.getElementById("downloadTxtLink");
+  if (link.dataset.url) URL.revokeObjectURL(link.dataset.url);
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.dataset.url = url;
+  link.download = `dancesport-${state.year}-${String(state.month).padStart(2, "0")}.txt`;
+  document.getElementById("exportSheet").classList.add("open");
+  setTimeout(() => { area.focus(); area.select(); }, 50);
+}
+
+document.getElementById("closeSheetBtn").addEventListener("click", () => {
+  document.getElementById("exportSheet").classList.remove("open");
+});
+document.getElementById("exportSheet").addEventListener("click", e => {
+  if (e.target.id === "exportSheet") document.getElementById("exportSheet").classList.remove("open");
+});
+
+document.querySelectorAll(".year-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.year = Number(btn.dataset.year);
+    state.month = state.year === 2026 ? 12 : 1;
+    render();
+  });
+});
+
+document.querySelectorAll("#filterRow .chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#filterRow .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    state.cat = btn.dataset.cat;
+    render();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.q = e.target.value;
+  render();
+});
+
+document.getElementById("copyMonthBtn").addEventListener("click", copyCurrent);
+document.getElementById("copyAllBtn").addEventListener("click", copyCurrent);
+
+render();
+
+// 홈 화면에 추가(PWA) 지원
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
