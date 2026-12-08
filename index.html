@@ -1205,10 +1205,12 @@ document.getElementById("exportSheet").addEventListener("click", e => {
 
 render();
 
-// 홈 화면에 추가(PWA) 지원
+// 홈 화면에 추가(PWA) 지원 + 새 버전 즉시 반영
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   });
 }
 </script>
