@@ -576,10 +576,79 @@
     opacity: 0;
     pointer-events: none;
     transition: all 0.2s ease;
-    z-index: 30;
+    z-index: 50;
     white-space: nowrap;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Day Detail Modal */
+  .day-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 13, 24, 0.62);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 45;
+    padding: 16px;
+  }
+  .day-modal-backdrop.open { display: flex; }
+  .day-modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: 82vh;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .day-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .day-modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .day-modal-cnt {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  .day-modal-close {
+    border: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .day-modal-body {
+    padding: 12px 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
 
   /* Export Sheet */
   .sheet-backdrop {
@@ -695,6 +764,16 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="day-modal-backdrop" id="dayModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+  <div class="day-modal">
+    <div class="day-modal-head">
+      <h3 class="day-modal-title" id="dayModalTitle">일정 상세</h3>
+      <button class="day-modal-close" id="closeDayModalBtn" type="button">✕ 닫기</button>
+    </div>
+    <div class="day-modal-body" id="dayModalBody"></div>
+  </div>
+</div>
 
 <div class="sheet-backdrop" id="exportSheet" role="dialog" aria-modal="true">
   <div class="sheet">
@@ -922,13 +1001,73 @@ function renderCalendar(items) {
   sec.querySelectorAll(".cal-cell[data-day]").forEach(cell => {
     cell.addEventListener("click", () => {
       const d = Number(cell.dataset.day);
-      state.selectedDay = (state.selectedDay === d) ? null : d;
-      render();
-      if (state.selectedDay !== null) {
-        document.getElementById("detailHeading").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      openDayModal(d);
     });
   });
+}
+
+function renderCardHtml(ev) {
+  const fav = isFav(ev.id);
+  const dowCls = ev.dow === "일" ? "sun" : (ev.dow === "토" ? "sat" : "");
+  const catLabel = ev.cat === "party" ? "파티" : "대회";
+  return `<article class="card">
+    <div class="date-col">
+      <div class="day">${String(ev.day).padStart(2, "0")}</div>
+      <div class="dow ${dowCls}">${ev.month}/${ev.day}(${ev.dow})</div>
+    </div>
+    <div class="info-col">
+      <div class="tag-row">
+        <span class="tag ${ev.cat}">${catLabel}</span>
+        <button class="fav-btn ${fav ? "on" : ""}" data-id="${ev.id}" aria-label="내 일정 저장">${fav ? "★" : "☆"}</button>
+      </div>
+      <h2 class="title">${ev.title}</h2>
+      <div class="meta">
+        ${ev.time ? `<div class="meta-row"><span class="lbl">시간</span><span>${ev.time}</span></div>` : ""}
+        ${ev.place ? `<div class="meta-row"><span class="lbl">장소</span><span>${ev.place}</span></div>` : ""}
+        ${ev.ticket ? `<div class="meta-row"><span class="lbl">입장</span><span>${ev.ticket}</span></div>` : ""}
+        ${ev.phone ? `<div class="meta-row"><span class="lbl">문의</span><a class="tel-link" href="tel:${ev.phone.replace(/[^0-9]/g, "")}">${ev.phone}</a></div>` : ""}
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderDayModal() {
+  const backdrop = document.getElementById("dayModalBackdrop");
+  if (state.selectedDay === null) {
+    backdrop.classList.remove("open");
+    return;
+  }
+  const d = state.selectedDay;
+  const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
+  const dow = dowNames[new Date(state.year, state.month - 1, d).getDay()];
+  const dayItems = getFiltered().filter(e => e.day === d);
+
+  document.getElementById("dayModalTitle").innerHTML =
+    `<span>${state.month}월 ${d}일 (${dow})</span><span class="day-modal-cnt">${dayItems.length}건</span>`;
+
+  const body = document.getElementById("dayModalBody");
+  if (dayItems.length === 0) {
+    body.innerHTML = `<div class="empty-box">
+      <div>${state.month}월 ${d}일(${dow})에는 등록된 행사가 없어요.</div>
+    </div>`;
+  } else {
+    body.innerHTML = dayItems.map(renderCardHtml).join("");
+    body.querySelectorAll(".fav-btn").forEach(btn => {
+      btn.addEventListener("click", () => toggleFav(btn.dataset.id));
+    });
+  }
+  backdrop.classList.add("open");
+}
+
+function openDayModal(day) {
+  state.selectedDay = day;
+  render();
+}
+
+function closeDayModal() {
+  if (state.selectedDay === null) return;
+  state.selectedDay = null;
+  render();
 }
 
 function render() {
@@ -944,54 +1083,24 @@ function render() {
   document.getElementById("summaryText").innerHTML = `${state.year}년 ${state.month}월 · 총 <strong>${items.length}건</strong>`;
 
   renderCalendar(items);
+  renderDayModal();
 
-  const displayItems = (state.view === "cal" && state.selectedDay !== null)
-    ? items.filter(e => e.day === state.selectedDay)
-    : items;
-
+  const displayItems = items;
   const detailTitle = document.getElementById("detailTitle");
   const clearBtn = document.getElementById("clearDayBtn");
-  if (state.view === "cal" && state.selectedDay !== null) {
-    detailTitle.textContent = `${state.month}월 ${state.selectedDay}일 일정 (${displayItems.length}건)`;
-    clearBtn.style.display = "inline-block";
-  } else {
-    detailTitle.textContent = `${state.year}년 ${state.month}월 전체 일정 (${displayItems.length}건)`;
-    clearBtn.style.display = "none";
-  }
+  detailTitle.textContent = `${state.year}년 ${state.month}월 전체 일정 (${displayItems.length}건)`;
+  clearBtn.style.display = "none";
 
   const grid = document.getElementById("eventGrid");
   if (displayItems.length === 0) {
     grid.innerHTML = `<div class="empty-box">
-      <div>${state.selectedDay ? `${state.month}월 ${state.selectedDay}일에는` : `${state.year}년 ${state.month}월에는`} 등록된 일정이 없어요.</div>
+      <div>${state.year}년 ${state.month}월에는 등록된 일정이 없어요.</div>
       <div class="empty-sub">새 일정이 올라오면 자동으로 채워집니다. 다른 달을 눌러 보세요.</div>
     </div>`;
     return;
   }
 
-  grid.innerHTML = displayItems.map(ev => {
-    const fav = isFav(ev.id);
-    const dowCls = ev.dow === "일" ? "sun" : (ev.dow === "토" ? "sat" : "");
-    const catLabel = ev.cat === "party" ? "파티" : "대회";
-    return `<article class="card">
-      <div class="date-col">
-        <div class="day">${String(ev.day).padStart(2, "0")}</div>
-        <div class="dow ${dowCls}">${ev.month}/${ev.day}(${ev.dow})</div>
-      </div>
-      <div class="info-col">
-        <div class="tag-row">
-          <span class="tag ${ev.cat}">${catLabel}</span>
-          <button class="fav-btn ${fav ? "on" : ""}" data-id="${ev.id}" aria-label="내 일정 저장">${fav ? "★" : "☆"}</button>
-        </div>
-        <h2 class="title">${ev.title}</h2>
-        <div class="meta">
-          ${ev.time ? `<div class="meta-row"><span class="lbl">시간</span><span>${ev.time}</span></div>` : ""}
-          ${ev.place ? `<div class="meta-row"><span class="lbl">장소</span><span>${ev.place}</span></div>` : ""}
-          ${ev.ticket ? `<div class="meta-row"><span class="lbl">입장</span><span>${ev.ticket}</span></div>` : ""}
-          ${ev.phone ? `<div class="meta-row"><span class="lbl">문의</span><a class="tel-link" href="tel:${ev.phone.replace(/[^0-9]/g, "")}">${ev.phone}</a></div>` : ""}
-        </div>
-      </div>
-    </article>`;
-  }).join("");
+  grid.innerHTML = displayItems.map(renderCardHtml).join("");
 
   grid.querySelectorAll(".fav-btn").forEach(btn => {
     btn.addEventListener("click", () => toggleFav(btn.dataset.id));
@@ -1077,9 +1186,13 @@ document.getElementById("searchInput").addEventListener("input", e => {
   render();
 });
 
-document.getElementById("clearDayBtn").addEventListener("click", () => {
-  state.selectedDay = null;
-  render();
+document.getElementById("clearDayBtn").addEventListener("click", closeDayModal);
+document.getElementById("closeDayModalBtn").addEventListener("click", closeDayModal);
+document.getElementById("dayModalBackdrop").addEventListener("click", e => {
+  if (e.target.id === "dayModalBackdrop") closeDayModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeDayModal();
 });
 
 document.getElementById("copyAllBtn").addEventListener("click", openExport);
