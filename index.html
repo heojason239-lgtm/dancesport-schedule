@@ -790,6 +790,7 @@
 <script>
 const EVENTS = [
   // 2026년 12월
+  { id: "2026-12-10-obje", year: 2026, month: 12, day: 10, dow: "목", cat: "party", short: "오브제클럽", title: "오브제클럽 송년파티 '창동 송년의 밤' (최희원댄스스포츠)", time: "18:00 ~", place: "창동 콜라텍 (창동역 1번출구)", ticket: "5,000원 (경품추첨)", phone: "" },
   { id: "2026-12-10-jungnang", year: 2026, month: 12, day: 10, dow: "목", cat: "party", short: "중랑구 연맹", title: "중랑구댄스스포츠연맹 송년파티", time: "17:00 ~ 20:00", place: "퀸라이브댄스 (동대문구 천호대로 451, 장한평역 4번출구 350m)", ticket: "문의", phone: "010-5317-2500" },
   { id: "2026-12-12-infinity", year: 2026, month: 12, day: 12, dow: "토", cat: "party", short: "인피니티", title: "인피니티(김기환·박예랑) 연말파티", time: "13:00 ~ 17:00", place: "강남구 논현동 210-1", ticket: "2만 원", phone: "010-4714-7157" },
   { id: "2026-12-12-grace", year: 2026, month: 12, day: 12, dow: "토", cat: "party", short: "그레이스", title: "그레이스(김진웅·강세나) 댄스아카데미 연말파티", time: "14:30 ~", place: "동대문구 고미술로 12, 2·3층 (답십리·신답역)", ticket: "7만 원 (뷔페석식 포함)", phone: "" },
@@ -800,7 +801,7 @@ const EVENTS = [
   { id: "2026-12-13-ballflat", year: 2026, month: 12, day: 13, dow: "일", cat: "party", short: "볼플렛", title: "볼플렛 위브소셜파티 (매월 2째주 일요일)", time: "정기 파티", place: "댄스스포츠 뉴스 '댄스파티공지(매월)'", ticket: "문의", phone: "" },
   { id: "2026-12-13-sensation", year: 2026, month: 12, day: 13, dow: "일", cat: "comp", short: "워커힐 센세이션", title: "워커힐 센세이션(Sensation) 프로암·매니아·쇼케이스 · 슈니트패션쇼", time: "종일", place: "워커힐", ticket: "대회/쇼케이스", phone: "" },
   { id: "2026-12-18-kukje", year: 2026, month: 12, day: 18, dow: "금", cat: "party", short: "국제댄스", title: "국제댄스스포츠학원 송년파티", time: "15:00 ~ 20:00", place: "공단무도장 뒤 슈마컬렉션 건물 5층", ticket: "3만 원 (뷔페)", phone: "010-452-2984" },
-  { id: "2026-12-19-happystep", year: 2026, month: 12, day: 19, dow: "토", cat: "party", short: "해피스텝", title: "해피스텝클럽(김정곤·조아라) 19주년 송년파티", time: "12:00 ~", place: "안양역 앞 일번가댄스학원", ticket: "2만 원", phone: "010-9233-2452" },
+  { id: "2026-12-19-happystep", year: 2026, month: 12, day: 19, dow: "토", cat: "party", short: "해피스텝", title: "해피스텝클럽(김정곤·조아라) 19주년 송년파티", time: "13:00 ~ 17:00", place: "안양역 앞 일번가댄스학원", ticket: "2만 원 (경품추첨·음식)", phone: "010-9233-2452" },
   { id: "2026-12-19-wedance", year: 2026, month: 12, day: 19, dow: "토", cat: "party", short: "위 댄스", title: "위 댄스클럽(임청·이영) 송년파티", time: "12:00 ~", place: "안산시 사동 1457-3", ticket: "3만 원", phone: "010-2433-9750" },
   { id: "2026-12-19-gyeonggi", year: 2026, month: 12, day: 19, dow: "토", cat: "party", short: "경기교육연맹", title: "경기교육댄스스포츠연맹 송년파티", time: "14:00 ~ 17:00", place: "용인중앙시장 내", ticket: "문의", phone: "010-2466-0336" },
   { id: "2026-12-19-dion", year: 2026, month: 12, day: 19, dow: "토", cat: "party", short: "디온 홈파티", title: "디온 윈터 홈파티", time: "내 일정 등록", place: "라운지 오브 디온 스튜디오", ticket: "홈파티", phone: "" },
@@ -812,7 +813,7 @@ const EVENTS = [
 
   // 2027년 1월 ~ 12월
   { id: "2027-01-03-milko", year: 2027, month: 1, day: 3, dow: "일", cat: "party", short: "밀코댄스", title: "밀코댄스 신년파티 (개원 10주년 기념)", time: "13:00 ~", place: "인천 부평동 431-48, 3층", ticket: "3만 원", phone: "010-3177-6674" },
-  { id: "2027-01-03-stay", year: 2027, month: 1, day: 3, dow: "일", cat: "party", short: "청주 스테이", title: "청주 스테이 댄스스포츠학원 신년파티", time: "11:00 ~ 16:00", place: "청주시 상당구 상당로 114-1", ticket: "문의", phone: "010-5546-8004" },
+  { id: "2027-01-03-stay", year: 2027, month: 1, day: 3, dow: "일", cat: "party", short: "청주 스테이", title: "청주 스테이 댄스스포츠학원 4주년 신년 스페셜파티", time: "11:00 ~ 16:00", place: "청주시 상당구 상당로 114-1, 2층", ticket: "2만 원", phone: "010-5546-8004" },
   { id: "2027-01-05-arena", year: 2027, month: 1, day: 5, dow: "화", cat: "comp", short: "아레나 캠프", title: "아레나 캠프", time: "내 일정 등록", place: "개인 캘린더 일정", ticket: "캠프", phone: "" },
   { id: "2027-01-16-dancingmood", year: 2027, month: 1, day: 16, dow: "토", cat: "party", short: "댄싱인더무드", title: "댄싱인더무드 콘서트", time: "내 일정 등록", place: "개인 캘린더 일정", ticket: "콘서트", phone: "" },
   { id: "2027-01-17-sujung", year: 2027, month: 1, day: 17, dow: "일", cat: "party", short: "수정댄스", title: "수정댄스스포츠(전상현) 개원 2주년 기념파티", time: "12:00 ~ 16:00", place: "강동구 천호동 163-13", ticket: "문의", phone: "010-6350-6689" },
