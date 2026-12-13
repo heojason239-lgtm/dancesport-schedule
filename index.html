@@ -537,7 +537,7 @@
     gap: 8px;
   }
   .btn-primary {
-    flex: 1;
+    flex: 1.25;
     border: 0;
     background: linear-gradient(135deg, #0D1B2A 0%, #1B365D 100%);
     color: #F6E2B3;
@@ -545,6 +545,22 @@
     padding: 12px 14px;
     font-size: 13.5px;
     font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-secondary {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 12px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
     cursor: pointer;
     text-align: center;
     text-decoration: none;
@@ -759,7 +775,8 @@
 
 <div class="bottom-bar">
   <div class="bottom-inner">
-    <button class="btn-primary" id="copyAllBtn">📤 이 달 일정 한 번에 복사</button>
+    <button class="btn-secondary" id="copyLinkBtn" type="button">🔗 링크 복사</button>
+    <button class="btn-primary" id="copyAllBtn" type="button">📤 이 달 일정 복사</button>
   </div>
 </div>
 
@@ -781,9 +798,10 @@
       <h3 id="exportTitle">일정 내보내기</h3>
       <button class="sheet-close" id="closeSheetBtn">닫기</button>
     </div>
-    <div class="sheet-hint">아래 글자를 길게 눌러 전체 선택 후 복사하거나, 파일로 저장해 보세요.</div>
+    <div class="sheet-hint">아래 '한 번에 복사하기'를 누르거나 글자를 길게 눌러 복사해 카톡·카페에 붙여넣으세요.</div>
     <textarea id="exportArea" readonly></textarea>
-    <a id="downloadTxtLink" class="btn-primary" download="dancesport-schedule.txt">📄 텍스트 파일(.txt)로 저장</a>
+    <button id="sheetCopyBtn" class="btn-primary" type="button" style="width:100%;margin-bottom:8px;">📋 한 번에 복사하기</button>
+    <a id="downloadTxtLink" class="btn-secondary" style="display:block;text-decoration:none;" download="dancesport-schedule.txt">📄 텍스트 파일(.txt)로 저장</a>
   </div>
 </div>
 
@@ -1111,6 +1129,8 @@ function render() {
   });
 }
 
+const SHARE_URL = "https://heojason239-lgtm.github.io/dancesport-schedule/";
+
 function buildCopyText(items) {
   if (!items.length) return "";
   const header = `[${state.year}년 ${state.month}월 댄스스포츠 파티·대회 일정]\n`;
@@ -1123,7 +1143,39 @@ function buildCopyText(items) {
     if (ev.phone) s += `\n  문의: ${ev.phone}`;
     return s;
   });
-  return header + "\n" + lines.join("\n\n");
+  return header + "\n" + lines.join("\n\n") + `\n\n📅 전체 달력 보기: ${SHARE_URL}`;
+}
+
+function buildShareLinkText() {
+  return `[전국 댄스스포츠 파티·대회 일정표]\n달력으로 한눈에 보고 바로 확인할 수 있어요!\n${SHARE_URL}`;
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyText(text, successMsg, sheetTitle, fileName) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast(successMsg))
+      .catch(() => {
+        if (fallbackCopy(text)) showToast(successMsg);
+        else openTextSheet(text, sheetTitle, fileName);
+      });
+    return;
+  }
+  if (fallbackCopy(text)) showToast(successMsg);
+  else openTextSheet(text, sheetTitle, fileName);
 }
 
 function openExport() {
@@ -1133,20 +1185,25 @@ function openExport() {
     return;
   }
   const text = buildCopyText(items);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(() => showToast(`${state.month}월 일정 ${items.length}건을 복사했어요! 카톡에 붙여넣으세요`))
-      .catch(() => openExportSheet());
-    return;
-  }
-  openExportSheet();
+  copyText(
+    text,
+    `${state.month}월 일정 ${items.length}건 + 링크를 복사했어요! 카톡에 붙여넣으세요`,
+    `${state.year}년 ${state.month}월 일정 (${items.length}건)`,
+    `dancesport-${state.year}-${String(state.month).padStart(2, "0")}.txt`
+  );
 }
 
-function openExportSheet() {
-  const items = getFiltered();
-  if (!items.length) return;
-  const text = buildCopyText(items);
-  document.getElementById("exportTitle").textContent = `${state.year}년 ${state.month}월 일정 (${items.length}건)`;
+function openShareLink() {
+  copyText(
+    buildShareLinkText(),
+    "일정표 링크를 복사했어요! 카톡·카페에 붙여넣으세요",
+    "일정표 공유 링크",
+    "dancesport-link.txt"
+  );
+}
+
+function openTextSheet(text, title, fileName) {
+  document.getElementById("exportTitle").textContent = title;
   const area = document.getElementById("exportArea");
   area.value = text;
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
@@ -1155,7 +1212,7 @@ function openExportSheet() {
   const url = URL.createObjectURL(blob);
   link.href = url;
   link.dataset.url = url;
-  link.download = `dancesport-${state.year}-${String(state.month).padStart(2, "0")}.txt`;
+  link.download = fileName;
   document.getElementById("exportSheet").classList.add("open");
   setTimeout(() => { area.focus(); area.select(); }, 50);
 }
@@ -1199,7 +1256,26 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeDayModal();
 });
 
+document.getElementById("copyLinkBtn").addEventListener("click", openShareLink);
 document.getElementById("copyAllBtn").addEventListener("click", openExport);
+document.getElementById("sheetCopyBtn").addEventListener("click", () => {
+  const area = document.getElementById("exportArea");
+  area.focus();
+  area.select();
+  const text = area.value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast("복사됐어요! 카톡에 붙여넣으세요"))
+      .catch(() => {
+        if (fallbackCopy(text)) showToast("복사됐어요! 카톡에 붙여넣으세요");
+        else showToast("글자를 길게 눌러 복사해 주세요");
+      });
+  } else if (fallbackCopy(text)) {
+    showToast("복사됐어요! 카톡에 붙여넣으세요");
+  } else {
+    showToast("글자를 길게 눌러 복사해 주세요");
+  }
+});
 document.getElementById("closeSheetBtn").addEventListener("click", () => {
   document.getElementById("exportSheet").classList.remove("open");
 });

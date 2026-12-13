@@ -1,6 +1,6 @@
 /* 댄스스포츠 행사 · 파티 일정표 — 오프라인 열람용 최소 서비스 워커
    네트워크 우선: 항상 최신 일정을 받아오고, 연결이 없을 때만 캐시를 쓴다. */
-const CACHE = "dancesport-schedule-v2";
+const CACHE = "dancesport-schedule-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
