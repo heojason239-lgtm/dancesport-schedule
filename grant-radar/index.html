@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>지원금 · 공모 레이더</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-sub: #f0f2f5;
+    --text: #14171f;
+    --text-sub: #5b6375;
+    --text-muted: #8b93a5;
+    --border: #e3e6ed;
+    --accent: #1b4d3e;
+    --accent-soft: #e6f0ec;
+    --urgent: #d9383a;
+    --urgent-soft: #fdecec;
+    --soon: #c26a12;
+    --soon-soft: #fdf3e6;
+    --tag-art: #5b43b8;
+    --tag-art-bg: #f1eeff;
+    --tag-biz: #1463a8;
+    --tag-biz-bg: #ebf4fc;
+    --tag-local: #1b6e4e;
+    --tag-local-bg: #eaf6f1;
+    --star: #eab308;
+    --shadow: 0 2px 10px rgba(20, 23, 31, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1218;
+      --surface: #181c24;
+      --surface-sub: #212632;
+      --text: #eef1f6;
+      --text-sub: #a3abbd;
+      --text-muted: #6f788c;
+      --border: #2a303e;
+      --accent: #38a882;
+      --accent-soft: rgba(56, 168, 130, 0.16);
+      --urgent: #f26365;
+      --urgent-soft: rgba(242, 99, 101, 0.16);
+      --soon: #f59e42;
+      --soon-soft: rgba(245, 158, 66, 0.16);
+      --tag-art: #a794f9;
+      --tag-art-bg: rgba(167, 148, 249, 0.16);
+      --tag-biz: #6bb5f7;
+      --tag-biz-bg: rgba(107, 181, 247, 0.16);
+      --tag-local: #5cd4a6;
+      --tag-local-bg: rgba(92, 212, 166, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.48;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 14px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .title-box h1 {
+    margin: 0;
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* View Switcher */
+  .view-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .view-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .view-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  /* Summary strip */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .stat-val.urgent { color: var(--urgent); }
+  .stat-val.accent { color: var(--accent); }
+
+  /* Filter tabs */
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0 10px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Calendar View */
+  .cal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .cal-month {
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+  }
+  .cal-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .cal-nav-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .cal-weekdays span:first-child { color: var(--urgent); }
+  .cal-weekdays span:last-child { color: var(--tag-biz); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .cal-cell {
+    min-height: 68px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 4px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+    overflow: hidden;
+    min-width: 0;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  @media (min-width: 700px) {
+    .cal-cell {
+      min-height: 92px;
+      padding: 6px;
+    }
+  }
+  .cal-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+  .cal-cell.today {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cal-cell.selected {
+    border: 2px solid var(--text);
+  }
+  .cal-day-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cal-day-num.sun { color: var(--urgent); }
+  .cal-day-num.sat { color: var(--tag-biz); }
+  .cal-today-dot {
+    font-size: 9px;
+    font-family: 'Pretendard', sans-serif;
+    background: var(--accent);
+    color: #fff;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .cal-events {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .cal-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 4px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+  }
+  .cal-pill.art { background: var(--tag-art-bg); color: var(--tag-art); }
+  .cal-pill.biz { background: var(--tag-biz-bg); color: var(--tag-biz); }
+  .cal-pill.local { background: var(--tag-local-bg); color: var(--tag-local); }
+  .cal-more {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding-left: 2px;
+  }
+
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+  }
+  .cal-detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 2px 10px;
+  }
+  .cal-detail-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .cal-show-all {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.starred {
+    border-color: var(--star);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dday {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .dday.urgent { background: var(--urgent-soft); color: var(--urgent); }
+  .dday.soon { background: var(--soon-soft); color: var(--soon); }
+  .dday.normal { background: var(--accent-soft); color: var(--accent); }
+
+  .cat-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .cat-art { background: var(--tag-art-bg); color: var(--tag-art); }
+  .cat-biz { background: var(--tag-biz-bg); color: var(--tag-biz); }
+  .cat-local { background: var(--tag-local-bg); color: var(--tag-local); }
+
+  .org {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+  }
+
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--surface-sub);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .info-row {
+    display: flex;
+    gap: 8px;
+  }
+  .info-k {
+    flex: 0 0 54px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .info-v {
+    flex: 1 1 auto;
+    color: var(--text);
+    min-width: 0;
+  }
+  .info-v strong {
+    color: var(--accent);
+  }
+
+  .fit-note {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin: 0;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .btn-star {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-star.on {
+    background: rgba(234, 179, 8, 0.14);
+    border-color: var(--star);
+    color: var(--text);
+  }
+  .btn-link {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--surface);
+  }
+  .btn-ask {
+    flex: 1.2;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px dashed var(--border);
+  }
+
+  /* Footer sources */
+  .footer-box {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .footer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .footer-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .refresh-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .src-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .src-group-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .sources-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .src-chip {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    background: var(--surface-sub);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .src-chip.new {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="header-top">
+      <div class="title-box">
+        <h1>📡 지원금 · 공모 레이더</h1>
+        <p class="title-sub">라운지 오브 디온 · 디온네이처 · 단세르 · 크라운컵 맞춤 공고 (<span class="mono">2026.12.16</span> 기준)</p>
+      </div>
+    </div>
+
+    <div class="view-switch" role="tablist" aria-label="보기 방식">
+      <button class="view-btn active" id="vbtn-cal" data-view="calendar">📅 달력으로 보기</button>
+      <button class="view-btn" id="vbtn-list" data-view="list">📋 목록으로 보기</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">접수 중 공고</div>
+        <div class="stat-val" id="cnt-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">마감 임박 (D-7)</div>
+        <div class="stat-val urgent" id="cnt-urgent">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">★ 관심 체크</div>
+        <div class="stat-val accent" id="cnt-star">0</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="filter-bar" aria-label="공고 필터">
+    <button class="tab-btn active" data-filter="all">전체</button>
+    <button class="tab-btn" data-filter="urgent">🔥 마감임박</button>
+    <button class="tab-btn" data-filter="art">🎭 스튜디오·크라운컵</button>
+    <button class="tab-btn" data-filter="biz">🛍️ 디온네이처·단세르</button>
+    <button class="tab-btn" data-filter="local">📍 서초·서울</button>
+    <button class="tab-btn" data-filter="starred">★ 관심만</button>
+  </nav>
+
+  <section id="calendar-section" style="display:none;"></section>
+  <main class="grid" id="list"></main>
+
+  <section class="footer-box">
+    <div class="footer-head">
+      <h2>모니터링 중인 공식 사이트 (16곳)</h2>
+      <a class="refresh-link" href="prompt:지원금 공모 레이더 앱 공고 최신으로 다시 긁어와 줘.">지금 다시 긁어오기 ↻</a>
+    </div>
+
+    <div class="src-group">
+      <div class="src-group-title">🛍️ 비즈니스 · 온라인 쇼핑몰 · 브랜드 (6곳)</div>
+      <div class="sources-wrap">
+        <span class="src-chip">기업마당</span>
+        <span class="src-chip">소상공인24</span>
+        <span class="src-chip new">판판대로 (쇼핑몰·라이브)</span>
+        <span class="src-chip">서울경제진흥원(SBA)</span>
+        <span class="src-chip">K-Startup</span>
+        <span class="src-chip new">한국콘텐츠진흥원(KOCCA)</span>
+      </div>
+    </div>
+
+    <div class="src-group">
+      <div class="src-group-title">🎭 예술 · 문화 · 댄스 · 공연 · 행사 (8곳)</div>
+      <div class="sources-wrap">
+        <span class="src-chip">한국문화예술위(아트누리)</span>
+        <span class="src-chip">서울문화재단(SCAS)</span>
+        <span class="src-chip">예술경영지원센터(KAMS)</span>
+        <span class="src-chip new">문화포털 지원사업 캘린더</span>
+        <span class="src-chip new">서울문화포털(민간축제)</span>
+        <span class="src-chip new">공모메이트(예술 통합)</span>
+        <span class="src-chip new">구석구석라이브(거리공연)</span>
+        <span class="src-chip new">지역문화진흥원(청춘마이크)</span>
+      </div>
+    </div>
+
+    <div class="src-group">
+      <div class="src-group-title">📍 서초구 · 방배동 지역 (2곳)</div>
+      <div class="sources-wrap">
+        <span class="src-chip">서초구청</span>
+        <span class="src-chip">서초문화재단</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const ITEMS = [
+  {
+    id: "scas-530",
+    shortTitle: "서울예술축제(1억)",
+    title: "2027 서울예술축제지원사업 (유망예술축제)",
+    org: "서울문화재단 (SCAS)",
+    group: "art",
+    groupLabel: "스튜디오·크라운컵",
+    deadline: "2026-12-18",
+    deadlineText: "2026.12.18(금) 18:00",
+    support: "최대 1억 원 이하 (직접 경비)",
+    target: "최근 3년(24~26) 서울에서 2회 이상 개최된 민간 예술축제 주최 단체(무용·복합 포함)",
+    fit: "크라운컵 페스티벌 이력(서울 소재·연례 개최)으로 해당 여부 확인해 볼 핵심 공고",
+    url: "https://www.scas.kr/biz/detail/530"
+  },
+  {
+    id: "fanfan-online-mall",
+    shortTitle: "쇼핑몰 판매지원",
+    title: "2026년 소상공인 온라인쇼핑몰 판매지원 추가 모집",
+    org: "판판대로 · 한국중소벤처기업유통원",
+    group: "biz",
+    groupLabel: "디온네이처·단세르",
+    deadline: "2026-12-18",
+    deadlineText: "2026.12.18(금) 18:00",
+    support: "온라인몰 단독딜 · 소상공인 전용 기획전 노출 (한도 600만 원 내)",
+    target: "소상공인기본법상 소상공인 (단순 수입상품 제외, 자체/국내·해외OEM 가능)",
+    fit: "디온네이처·단세르(자체 브랜드) 제품 온라인 쇼핑몰 노출 지원 확인용",
+    url: "https://bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128295"
+  },
+  {
+    id: "biz-global-fashion",
+    shortTitle: "글로벌 패션전시",
+    title: "2027년 상반기 글로벌 패션 전시회 참가 지원",
+    org: "기업마당 · 중소벤처기업부",
+    group: "biz",
+    groupLabel: "디온네이처·단세르",
+    deadline: "2026-12-18",
+    deadlineText: "2026.12.18(금)",
+    support: "해외 패션 전시회 부스·참가비 지원",
+    target: "국내 패션·의류 중소기업 및 브랜드",
+    fit: "댄스복 브랜드 '단세르(DANSER)' 향후 해외 진출 참고 및 자격 확인용",
+    url: "https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do"
+  },
+  {
+    id: "biz-culture-guarantee",
+    shortTitle: "문화산업특화보증",
+    title: "2026년 12월 문화산업특화보증 공고",
+    org: "기업마당 · 신용보증기금 등",
+    group: "art",
+    groupLabel: "스튜디오·크라운컵",
+    deadline: "2026-12-18",
+    deadlineText: "2026.12.18(금)",
+    support: "문화콘텐츠·공연 제작 자금 특화 보증",
+    target: "문화산업(공연·콘텐츠·기획) 관련 사업자",
+    fit: "스튜디오 공연·페스티벌 운영 자금 보증이 필요할 때 활용",
+    url: "https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do"
+  },
+  {
+    id: "sfac-eunpyeong-dance",
+    shortTitle: "은평 댄스스튜디오",
+    title: "2027년 1월 은평 댄스스튜디오 수시대관",
+    org: "서울문화재단",
+    group: "art",
+    groupLabel: "스튜디오·크라운컵",
+    deadline: "2026-12-20",
+    deadlineText: "2026.12.20(일)",
+    support: "서울문화예술교육센터 댄스스튜디오 대관",
+    target: "서울시 무용·댄스 단체 및 창작자",
+    fit: "대형 리허설이나 워크샵 공간이 따로 필요할 때",
+    url: "https://www.sfac.or.kr/index.do"
+  },
+  {
+    id: "arko-rent-3",
+    shortTitle: "공연 대관료지원",
+    title: "2026년 공연예술대관료지원 3차 공모",
+    org: "한국문화예술위 · 문화포털",
+    group: "art",
+    groupLabel: "스튜디오·크라운컵",
+    deadline: "2026-12-21",
+    deadlineText: "2026.12.21(월) 18:00",
+    support: "대관료·부대시설 최대 90% (최대 2,500만 원)",
+    target: "26.9~12월 등록공연장 유료 기초공연(무용 포함) 민간단체(단체 명의 필수)",
+    fit: "무용 공연이나 대회장·극장 대관 일정이 맞으면 대관료 절감 가능",
+    url: "https://www.culture.go.kr/portal/cltBnf/cltSup/view.do?menuNo=200104&rcrtSn=257625"
+  },
+  {
+    id: "sbiz-voucher",
+    shortTitle: "경영안정 25만",
+    title: "소상공인 경영안정 바우처 (25만 원)",
+    org: "소상공인24 · 중소벤처기업부",
+    group: "biz",
+    groupLabel: "디온네이처·단세르",
+    deadline: "2026-12-31",
+    deadlineText: "2026.12.31(목) 18:00 (예산 소진 시)",
+    support: "업체당 25만 원 바우처 (공과금·4대보험료 등)",
+    target: "25년 연매출 0원 초과 ~ 1억 400만 원 미만 영업 중인 소상공인",
+    fit: "스튜디오 또는 디온네이처 매출 기준 충족 시 공과금·4대보험에 바로 사용",
+    url: "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128398"
+  },
+  {
+    id: "scas-498",
+    shortTitle: "서울예술상 공모",
+    title: "<제5회 서울예술상> 스팍 포커스상 후보작 공모",
+    org: "서울문화재단 (SCAS)",
+    group: "art",
+    groupLabel: "스튜디오·크라운컵",
+    deadline: "2027-01-05",
+    deadlineText: "2027.01.05(화) 18:00",
+    support: "공공지원 없이 실현된 우수 예술 프로젝트 시상",
+    target: "서울에서 자체 진행한 공연·축제·무용 프로젝트",
+    fit: "자체 자금으로 연 크라운컵·공연 성과가 있으면 후보 공모 대상",
+    url: "https://www.scas.kr/biz/detail/498"
+  },
+  {
+    id: "kams-2837",
+    shortTitle: "공연 지역유통",
+    title: "2027년 공연예술 지역유통 지원사업",
+    org: "예술경영지원센터 (KAMS)",
+    group: "art",
+    groupLabel: "스튜디오·크라운컵",
+    deadline: "2027-01-07",
+    deadlineText: "2027.01.07(목) 17:00",
+    support: "공연 콘텐츠 지역 유통·초청 경비 지원",
+    target: "공연예술 단체 및 지역 문화공간",
+    fit: "댄스스포츠/라틴 공연 작품 투어·유통 기획 시 확인",
+    url: "https://www.gokams.or.kr/02_apply/introduction_view.aspx?Idx=2837&page=1&txtKeyword=&ddlKeyfield=45"
+  },
+  {
+    id: "sba-slive",
+    shortTitle: "S-Live 라이브",
+    title: "2026년 S-Live 라이브커머스 지원사업 (상시)",
+    org: "서울경제진흥원 (SBA)",
+    group: "biz",
+    groupLabel: "디온네이처·단세르",
+    deadline: "ongoing",
+    deadlineText: "상시 모집",
+    support: "라이브커머스 방송 제작·송출·마케팅 지원",
+    target: "서울 소재 소비재·패션·잡화 판매 중소기업",
+    fit: "디온네이처(댄스닥터)나 단세르 댄스복 라이브 판매 홍보에 활용",
+    url: "https://www.sba.seoul.kr/"
+  },
+  {
+    id: "seocho-fund",
+    shortTitle: "서초 육성기금",
+    title: "서초구 중소기업육성기금 · 초스피드 대출",
+    org: "서초구청 일자리경제과",
+    group: "local",
+    groupLabel: "서초·서울",
+    deadline: "ongoing",
+    deadlineText: "자금 소진 시까지",
+    support: "업체당 5천만 원 이내 (육성기금 연 0.8% / 초스피드 CD+0.1%)",
+    target: "서초구 방배동 등 관내 소재 중·소상공인",
+    fit: "방배로 108 사업장 기준 저금리 운전자금이 필요할 때 1순위 확인",
+    url: "https://www.seocho.go.kr/site/seocho/04/10409100000002021072101.jsp"
+  }
+];
+
+const TODAY = new Date("2026-12-16T00:00:00+09:00");
+const TODAY_STR = "2026-12-16";
+
+let currentView = sessionStorage.getItem("grant_view") || "calendar";
+let currentFilter = sessionStorage.getItem("grant_filter") || "all";
+let calYear = 2026;
+let calMonth = 12; // 1~12
+let selectedDate = sessionStorage.getItem("grant_cal_date") || "";
+
+function calcDday(deadline) {
+  if (deadline === "ongoing") return { label: "상시/소진시", cls: "normal", days: 999 };
+  const target = new Date(deadline + "T00:00:00+09:00");
+  const diff = Math.round((target - TODAY) / 86400000);
+  if (diff < 0) return { label: "마감", cls: "normal", days: 9999 };
+  if (diff === 0) return { label: "D-DAY", cls: "urgent", days: 0 };
+  if (diff <= 3) return { label: `D-${diff}`, cls: "urgent", days: diff };
+  if (diff <= 7) return { label: `D-${diff}`, cls: "soon", days: diff };
+  return { label: `D-${diff}`, cls: "normal", days: diff };
+}
+
+function isStarred(id) {
+  return localStorage.getItem("star_" + id) === "1";
+}
+
+function toggleStar(id) {
+  const next = isStarred(id) ? "0" : "1";
+  localStorage.setItem("star_" + id, next);
+  render();
+}
+
+function getFilteredItems() {
+  return ITEMS.filter(item => {
+    const d = calcDday(item.deadline);
+    if (currentFilter === "urgent") return d.days <= 7;
+    if (currentFilter === "starred") return isStarred(item.id);
+    if (currentFilter === "art" || currentFilter === "biz" || currentFilter === "local") {
+      return item.group === currentFilter;
+    }
+    return true;
+  }).sort((a, b) => calcDday(a.deadline).days - calcDday(b.deadline).days);
+}
+
+function updateStats() {
+  const total = ITEMS.length;
+  const urgent = ITEMS.filter(x => calcDday(x.deadline).days <= 7).length;
+  const starred = ITEMS.filter(x => isStarred(x.id)).length;
+  document.getElementById("cnt-total").textContent = total;
+  document.getElementById("cnt-urgent").textContent = urgent;
+  document.getElementById("cnt-star").textContent = starred;
+}
+
+function renderCardHtml(item) {
+  const d = calcDday(item.deadline);
+  const starOn = isStarred(item.id);
+  const catCls = item.group === "art" ? "cat-art" : (item.group === "biz" ? "cat-biz" : "cat-local");
+  const promptText = encodeURIComponent(`지원금 공모 레이더 앱의 '${item.title}' 우리 사업자 자격 되는지 검토해 줘.`);
+
+  return `
+    <article class="card ${starOn ? 'starred' : ''}">
+      <div class="card-meta">
+        <div class="badges">
+          <span class="dday ${d.cls}">${d.label}</span>
+          <span class="cat-tag ${catCls}">${item.groupLabel}</span>
+        </div>
+        <span class="org">${item.org}</span>
+      </div>
+      <h3 class="card-title">${item.title}</h3>
+      <div class="info-list">
+        <div class="info-row">
+          <span class="info-k">지원규모</span>
+          <span class="info-v"><strong>${item.support}</strong></span>
+        </div>
+        <div class="info-row">
+          <span class="info-k">지원대상</span>
+          <span class="info-v">${item.target}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-k">접수마감</span>
+          <span class="info-v mono">${item.deadlineText}</span>
+        </div>
+      </div>
+      <p class="fit-note">💡 ${item.fit}</p>
+      <div class="card-actions">
+        <button class="btn-star ${starOn ? 'on' : ''}" onclick="toggleStar('${item.id}')">
+          ${starOn ? '★ 찜함' : '☆ 찜'}
+        </button>
+        <a class="btn-link" href="${item.url}" target="_blank" rel="noopener">원문 ↗</a>
+        <a class="btn-ask" href="prompt:${promptText}">자격 검토 요청</a>
+      </div>
+    </article>
+  `;
+}
+
+function shiftMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 12) { calMonth = 1; calYear += 1; }
+  if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+  selectedDate = "";
+  sessionStorage.setItem("grant_cal_date", "");
+  render();
+}
+
+function selectCalDate(dateStr) {
+  selectedDate = (selectedDate === dateStr) ? "" : dateStr;
+  sessionStorage.setItem("grant_cal_date", selectedDate);
+  render();
+}
+
+function renderCalendar(filtered) {
+  const calEl = document.getElementById("calendar-section");
+  const firstDay = new Date(calYear, calMonth - 1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+
+  const byDate = {};
+  const ongoingList = [];
+  filtered.forEach(item => {
+    if (item.deadline === "ongoing") {
+      ongoingList.push(item);
+    } else {
+      if (!byDate[item.deadline]) byDate[item.deadline] = [];
+      byDate[item.deadline].push(item);
+    }
+  });
+
+  let cellsHtml = "";
+  for (let i = 0; i < firstDay; i++) {
+    cellsHtml += `<div class="cal-cell empty"></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const mm = String(calMonth).padStart(2, "0");
+    const dd = String(d).padStart(2, "0");
+    const dateStr = `${calYear}-${mm}-${dd}`;
+    const dow = (firstDay + d - 1) % 7;
+    const isToday = dateStr === TODAY_STR;
+    const isSel = dateStr === selectedDate;
+    const dayItems = byDate[dateStr] || [];
+
+    const numCls = dow === 0 ? "sun" : (dow === 6 ? "sat" : "");
+    const visibleItems = dayItems.slice(0, 2);
+    const moreCount = dayItems.length - visibleItems.length;
+
+    const pillsHtml = visibleItems.map(it =>
+      `<div class="cal-pill ${it.group}">${it.shortTitle}</div>`
+    ).join("") + (moreCount > 0 ? `<div class="cal-more">+${moreCount}건 더</div>` : "");
+
+    cellsHtml += `
+      <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" onclick="selectCalDate('${dateStr}')">
+        <div class="cal-day-num ${numCls}">
+          <span>${d}</span>
+          ${isToday ? '<span class="cal-today-dot">오늘</span>' : ''}
+        </div>
+        <div class="cal-events">${pillsHtml}</div>
+      </div>
+    `;
+  }
+
+  const monthPrefix = `${calYear}-${String(calMonth).padStart(2, "0")}-`;
+  const monthItems = filtered.filter(x => x.deadline.startsWith(monthPrefix));
+
+  let detailTitle = `${calYear}년 ${calMonth}월 마감 공고 (${monthItems.length}건)`;
+  let listItems = monthItems.concat(ongoingList);
+  if (selectedDate) {
+    const selItems = byDate[selectedDate] || [];
+    detailTitle = `${selectedDate} 마감 공고 (${selItems.length}건)`;
+    listItems = selItems;
+  }
+
+  calEl.innerHTML = `
+    <div class="cal-panel">
+      <div class="cal-head">
+        <div class="cal-month">${calYear}년 ${calMonth}월</div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="shiftMonth(-1)">◀ 이전</button>
+          <button class="cal-nav-btn" onclick="shiftMonth(1)">다음 ▶</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-grid">${cellsHtml}</div>
+      <div class="cal-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--tag-art)"></span>스튜디오·크라운컵</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--tag-biz)"></span>디온네이처·단세르</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--tag-local)"></span>서초·서울</span>
+        <span class="legend-item">· 날짜를 누르면 해당 날 공고만 모아 봅니다</span>
+      </div>
+    </div>
+    <div class="cal-detail-head">
+      <h2 class="cal-detail-title">${detailTitle}${!selectedDate && ongoingList.length ? ` · 상시 ${ongoingList.length}건` : ''}</h2>
+      ${selectedDate ? `<button class="cal-show-all" onclick="selectCalDate('${selectedDate}')">이번 달 전체 보기</button>` : ''}
+    </div>
+  `;
+
+  return listItems;
+}
+
+function render() {
+  updateStats();
+  const filtered = getFilteredItems();
+  const calEl = document.getElementById("calendar-section");
+  const listEl = document.getElementById("list");
+
+  document.querySelectorAll(".view-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === currentView);
+  });
+
+  let displayItems = filtered;
+  if (currentView === "calendar") {
+    calEl.style.display = "block";
+    displayItems = renderCalendar(filtered);
+  } else {
+    calEl.style.display = "none";
+  }
+
+  if (displayItems.length === 0) {
+    listEl.innerHTML = `<div class="empty">${selectedDate ? selectedDate + '에 마감하는 공고가 없어요.' : '해당 조건에 맞는 공고가 아직 없어요.'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = displayItems.map(renderCardHtml).join("");
+}
+
+document.querySelectorAll(".view-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentView = btn.dataset.view;
+    sessionStorage.setItem("grant_view", currentView);
+    render();
+  });
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  if (btn.dataset.filter === currentFilter) btn.classList.add("active");
+  else btn.classList.remove("active");
+
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    sessionStorage.setItem("grant_filter", currentFilter);
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
