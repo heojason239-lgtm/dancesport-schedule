@@ -414,6 +414,16 @@
     padding: 3px 8px;
     border-radius: 6px;
   }
+  .elig-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .elig-biz { background: #e6f5ee; color: #126b42; }
+  .elig-both { background: #e9f2fc; color: #1558a0; }
+  .elig-personal { background: #eef6f7; color: #116472; }
+  .elig-nonprofit { background: #fdf1e6; color: #b45309; }
   .cat-art { background: var(--tag-art-bg); color: var(--tag-art); }
   .cat-biz { background: var(--tag-biz-bg); color: var(--tag-biz); }
   .cat-local { background: var(--tag-local-bg); color: var(--tag-local); }
@@ -617,6 +627,7 @@
 
   <nav class="filter-bar" aria-label="공고 필터">
     <button class="tab-btn active" data-filter="all">전체</button>
+    <button class="tab-btn" data-filter="mybiz">✅ 내 사업자 가능</button>
     <button class="tab-btn" data-filter="urgent">🔥 마감임박</button>
     <button class="tab-btn" data-filter="art">🎭 스튜디오·크라운컵</button>
     <button class="tab-btn" data-filter="biz">🛍️ 디온네이처·단세르</button>
@@ -678,6 +689,9 @@ const ITEMS = [
     org: "서울문화재단 (SCAS)",
     group: "art",
     groupLabel: "스튜디오·크라운컵",
+    eligType: "both",
+    eligLabel: "✅ 사업자·비영리 가능",
+    eligNote: "고유번호증 또는 서울 소재 사업자등록증 가능 (단, 단순 경연대회 제외·축제성 필요)",
     deadline: "2026-12-18",
     deadlineText: "2026.12.18(금) 18:00",
     support: "최대 1억 원 이하 (직접 경비)",
@@ -692,6 +706,9 @@ const ITEMS = [
     org: "판판대로 · 한국중소벤처기업유통원",
     group: "biz",
     groupLabel: "디온네이처·단세르",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "일반 개인사업자(디온네이처·단세르) 가능 · 단순 사입 제외, 자체/OEM 제품",
     deadline: "2026-12-18",
     deadlineText: "2026.12.18(금) 18:00",
     support: "온라인몰 단독딜 · 소상공인 전용 기획전 노출 (한도 600만 원 내)",
@@ -706,6 +723,9 @@ const ITEMS = [
     org: "기업마당 · 중소벤처기업부",
     group: "biz",
     groupLabel: "디온네이처·단세르",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "패션·의류 사업자등록증 보유 시 신청 가능",
     deadline: "2026-12-18",
     deadlineText: "2026.12.18(금)",
     support: "해외 패션 전시회 부스·참가비 지원",
@@ -720,6 +740,9 @@ const ITEMS = [
     org: "기업마당 · 신용보증기금 등",
     group: "art",
     groupLabel: "스튜디오·크라운컵",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "공연·문화콘텐츠 업종 개인·법인 사업자 신청 가능",
     deadline: "2026-12-18",
     deadlineText: "2026.12.18(금)",
     support: "문화콘텐츠·공연 제작 자금 특화 보증",
@@ -734,6 +757,9 @@ const ITEMS = [
     org: "서울문화재단",
     group: "art",
     groupLabel: "스튜디오·크라운컵",
+    eligType: "both",
+    eligLabel: "✅ 개인·단체·사업자 가능",
+    eligNote: "서울시 무용·댄스 창작자(개인) 및 단체·사업자 모두 가능",
     deadline: "2026-12-20",
     deadlineText: "2026.12.20(일)",
     support: "서울문화예술교육센터 댄스스튜디오 대관",
@@ -748,6 +774,9 @@ const ITEMS = [
     org: "한국문화예술위 · 문화포털",
     group: "art",
     groupLabel: "스튜디오·크라운컵",
+    eligType: "nonprofit",
+    eligLabel: "⚠️ 예술단체·고유번호증",
+    eligNote: "공연예술 민간단체 명의 필수 (개인·일반 영리사업자 단독 제한)",
     deadline: "2026-12-21",
     deadlineText: "2026.12.21(월) 18:00",
     support: "대관료·부대시설 최대 90% (최대 2,500만 원)",
@@ -762,6 +791,9 @@ const ITEMS = [
     org: "판판대로 · 한국중소벤처기업유통원",
     group: "biz",
     groupLabel: "디온네이처·단세르",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "소상공인 개인사업자(디온네이처·단세르) 신청 가능 · 자체/OEM 상품",
     deadline: "2026-12-23",
     deadlineText: "2026.12.23(수) 13:00",
     support: "정부보조 1,602,000원 (상세페이지·사진 15컷+, 자부담 10%·VAT 별도)",
@@ -776,6 +808,9 @@ const ITEMS = [
     org: "소상공인24 · 중소벤처기업부",
     group: "biz",
     groupLabel: "디온네이처·단세르",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "소상공인 개인사업자 신청 가능 (25년 연매출 1억 400만 원 미만 기준)",
     deadline: "2026-12-31",
     deadlineText: "2026.12.31(목) 18:00 (예산 소진 시)",
     support: "업체당 25만 원 바우처 (공과금·4대보험료 등)",
@@ -790,6 +825,9 @@ const ITEMS = [
     org: "서울문화재단 (SCAS)",
     group: "art",
     groupLabel: "스튜디오·크라운컵",
+    eligType: "both",
+    eligLabel: "✅ 개인·사업자·단체 가능",
+    eligNote: "공공지원 없이 자체 진행한 서울 소재 예술인·단체·사업자 모두 가능",
     deadline: "2027-01-05",
     deadlineText: "2027.01.05(화) 18:00",
     support: "공공지원 없이 실현된 우수 예술 프로젝트 시상",
@@ -804,6 +842,9 @@ const ITEMS = [
     org: "예술경영지원센터 (KAMS)",
     group: "art",
     groupLabel: "스튜디오·크라운컵",
+    eligType: "nonprofit",
+    eligLabel: "⚠️ 공연단체 명의 필요",
+    eligNote: "공연예술 단체(고유번호증 또는 공연업 사업자 등) 자격 확인 필요",
     deadline: "2027-01-07",
     deadlineText: "2027.01.07(목) 17:00",
     support: "공연 콘텐츠 지역 유통·초청 경비 지원",
@@ -818,6 +859,9 @@ const ITEMS = [
     org: "서초구 교육지원센터",
     group: "local",
     groupLabel: "서초·서울",
+    eligType: "personal",
+    eligLabel: "✅ 개인·강사 가능",
+    eligNote: "사업자·단체 없이 개인 강사 자격으로 지원 가능",
     deadline: "2027-01-19",
     deadlineText: "2027.01.19(화) 17:00",
     support: "아동·청소년 문화예술 교육 강사 위촉 (포트폴리오 이메일 접수)",
@@ -832,6 +876,9 @@ const ITEMS = [
     org: "서울경제진흥원 (SBA)",
     group: "biz",
     groupLabel: "디온네이처·단세르",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "서울 소재 소비재·패션 판매 개인·법인사업자 신청 가능",
     deadline: "ongoing",
     deadlineText: "상시 모집",
     support: "라이브커머스 방송 제작·송출·마케팅 지원",
@@ -846,6 +893,9 @@ const ITEMS = [
     org: "서초구청 일자리경제과",
     group: "local",
     groupLabel: "서초·서울",
+    eligType: "biz",
+    eligLabel: "✅ 개인사업자 가능",
+    eligNote: "서초구(방배로 108) 사업자등록증 보유 소상공인 바로 신청 가능",
     deadline: "ongoing",
     deadlineText: "자금 소진 시까지",
     support: "업체당 5천만 원 이내 (육성기금 연 0.8% / 초스피드 CD+0.1%)",
@@ -888,6 +938,7 @@ function toggleStar(id) {
 function getFilteredItems() {
   return ITEMS.filter(item => {
     const d = calcDday(item.deadline);
+    if (currentFilter === "mybiz") return item.eligType === "biz" || item.eligType === "both";
     if (currentFilter === "urgent") return d.days <= 7;
     if (currentFilter === "starred") return isStarred(item.id);
     if (currentFilter === "art" || currentFilter === "biz" || currentFilter === "local") {
@@ -918,11 +969,16 @@ function renderCardHtml(item) {
         <div class="badges">
           <span class="dday ${d.cls}">${d.label}</span>
           <span class="cat-tag ${catCls}">${item.groupLabel}</span>
+          <span class="elig-tag elig-${item.eligType}">${item.eligLabel}</span>
         </div>
         <span class="org">${item.org}</span>
       </div>
       <h3 class="card-title">${item.title}</h3>
       <div class="info-list">
+        <div class="info-row">
+          <span class="info-k">신청자격</span>
+          <span class="info-v">${item.eligNote}</span>
+        </div>
         <div class="info-row">
           <span class="info-k">지원규모</span>
           <span class="info-v"><strong>${item.support}</strong></span>
