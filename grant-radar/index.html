@@ -600,7 +600,7 @@
     <div class="header-top">
       <div class="title-box">
         <h1>📡 지원금 · 공모 레이더</h1>
-        <p class="title-sub">라운지 오브 디온 · 디온네이처 · 단세르 · 크라운컵 맞춤 공고 (<span class="mono">2026.12.21</span> 기준)</p>
+        <p class="title-sub">라운지 오브 디온 · 디온네이처 · 단세르 · 크라운컵 맞춤 공고 (<span class="mono">2026.12.22</span> 기준)</p>
       </div>
     </div>
 
@@ -682,23 +682,6 @@
 
 <script>
 const ITEMS = [
-  {
-    id: "arko-rent-3",
-    shortTitle: "공연 대관료지원",
-    title: "2026년 공연예술대관료지원 3차 공모",
-    org: "한국문화예술위 · 문화포털",
-    group: "art",
-    groupLabel: "스튜디오·크라운컵",
-    eligType: "nonprofit",
-    eligLabel: "⚠️ 예술단체·고유번호증",
-    eligNote: "공연예술 민간단체 명의 필수 (개인·일반 영리사업자 단독 제한)",
-    deadline: "2026-12-21",
-    deadlineText: "2026.12.21(월) 18:00",
-    support: "대관료·부대시설 최대 90% (최대 2,500만 원)",
-    target: "26.9~12월 등록공연장 유료 기초공연(무용 포함) 민간단체(단체 명의 필수)",
-    fit: "무용 공연이나 대회장·극장 대관 일정이 맞으면 대관료 절감 가능",
-    url: "https://www.culture.go.kr/portal/cltBnf/cltSup/view.do?menuNo=200104&rcrtSn=257625"
-  },
   {
     id: "fanfan-detail-6",
     shortTitle: "상세페이지 제작",
@@ -868,11 +851,28 @@ const ITEMS = [
     target: "온라인 판매 제품 보유 서초구 소재 중·소상공인 (300개사 선착순)",
     fit: "디온네이처(댄스닥터)·단세르 상품 썸네일·상세페이지·숏폼 AI 제작비 절감용",
     url: "https://www.seocho.go.kr/site/seocho/ex/bbs/View.do?bcIdx=410727&cbIdx=57"
-  }
+  },
+  {
+    id: "sba-seoul-award-2027-1",
+    shortTitle: "서울어워드 1차",
+    title: "[서울] 2027년 1차 서울어워드 우수제품 모집 공고",
+    org: "서울경제진흥원(SBA) · 기업마당",
+    group: "biz",
+    groupLabel: "디온네이처·단세르",
+    eligType: "biz",
+    eligLabel: "✅ 일반사업자(조건부)",
+    eligNote: "서울 소재 중소기업 · 직접 기획/OEM 제품만 가능(단순 수입·유통/ODM 불가)",
+    deadline: "2027-01-15",
+    deadlineText: "2027.01.15(금)",
+    support: "서울어워드 선정확인서·엠블럼, 라운지 전시 및 2027년 해외 판로개척 후속 지원",
+    target: "서울 소재 중소기업이 직접 기획·제조(OEM 포함)해 판매 중인 뷰티·식품·리빙 소비재",
+    fit: "디온네이처 자체기획·OEM 제품이나 향후 단세르 뷰티·라이프 제품군 해외 판로·신뢰도 확보에 유리",
+    url: "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128472"
+  },
 ];
 
-const TODAY = new Date("2026-12-21T00:00:00+09:00");
-const TODAY_STR = "2026-12-21";
+const TODAY = new Date("2026-12-22T00:00:00+09:00");
+const TODAY_STR = "2026-12-22";
 
 let currentView = sessionStorage.getItem("grant_view") || "calendar";
 let currentFilter = sessionStorage.getItem("grant_filter") || "all";
