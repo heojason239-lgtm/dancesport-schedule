@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>부동산 레이더</title>
+<style>
+  :root {
+    --ground: #F5F6F8;
+    --card: #FFFFFF;
+    --fill: #F0F2F5;
+    --text: #111214;
+    --quiet: #636871;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --accent: #2563EB;
+    --green: #0F766E;
+    --green-bg: rgba(15, 118, 110, 0.10);
+    --amber: #B45309;
+    --amber-bg: rgba(180, 83, 9, 0.11);
+    --red: #B91C1C;
+    --red-bg: rgba(185, 28, 28, 0.10);
+    --blue: #1D4ED8;
+    --blue-bg: rgba(29, 78, 216, 0.10);
+    --radius-card: 20px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0F1115;
+      --card: #181B21;
+      --fill: rgba(255,255,255,0.08);
+      --text: #F4F5F7;
+      --quiet: #A9B0BC;
+      --faint: #6E7684;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #60A5FA;
+      --green: #2DD4BF;
+      --green-bg: rgba(45, 212, 191, 0.16);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.16);
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.16);
+      --blue: #60A5FA;
+      --blue-bg: rgba(96, 165, 250, 0.16);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 16px 16px 0;
+  }
+  .hero {
+    background: linear-gradient(135deg, #101828 0%, #1E293B 100%);
+    color: #fff;
+    border-radius: var(--radius-card);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgba(255,255,255,0.72);
+  }
+  .date-pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 720px) {
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: rgba(255,255,255,0.10);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .kpi-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.68);
+    margin-top: 3px;
+  }
+
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--ground);
+    padding: 8px 0 10px;
+    margin-bottom: 6px;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 0;
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-box:focus { box-shadow: 0 0 0 2px var(--key); }
+  .fav-filter {
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0 14px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .fav-filter.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    min-width: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    background: var(--card);
+    color: var(--quiet);
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tab:active { transform: scale(0.97); }
+  .tab.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .subchips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-top: 8px;
+  }
+  .subchips::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--fill);
+    color: var(--quiet);
+    border: none;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--blue-bg);
+    color: var(--blue);
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 18px 2px 10px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .section-head span {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    line-height: 1.2;
+  }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-gray { background: var(--fill); color: var(--quiet); }
+
+  .fav-btn {
+    background: var(--fill);
+    color: var(--quiet);
+    border: none;
+    border-radius: 999px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .fav-btn.on {
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+  .title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .price {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .src {
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 720px) {
+    .summary-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .mini-stat {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .mini-stat .l { font-size: 12px; color: var(--quiet); }
+  .mini-stat .v { font-size: 17px; font-weight: 800; margin-top: 4px; }
+  .mini-stat .n { font-size: 11px; color: var(--faint); margin-top: 3px; }
+
+  .empty {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+  }
+  .sources-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.6;
+  }
+  .sources-card strong { color: var(--text); }
+</style>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="부동산레이더">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>부동산 레이더</h1>
+        <p class="hero-sub">서초구 · 방배동 기준 · 스튜디오 확장 &amp; 임대업 겸용</p>
+      </div>
+      <div class="date-pill">2026.12.23 기준</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">방배역 상가 매물</div>
+        <div class="kpi-val">155건</div>
+        <div class="kpi-note">중앙 보3,000 / 월260</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">방배동 아파트 매매</div>
+        <div class="kpi-val">22.7억</div>
+        <div class="kpi-note">12개월 중위가 · 전세 9.5억</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">서초 상가 경·공매</div>
+        <div class="kpi-val">22건</div>
+        <div class="kpi-note">경매 16건 · 공매 6건</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">주변 댄스·연습실</div>
+        <div class="kpi-val">13곳</div>
+        <div class="kpi-note">서초 평균 학원비 16만/월</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="search-row">
+      <input id="q" class="search-box" type="search" placeholder="단지명, 역, 사건번호, 층수, 학원명 검색">
+      <button id="favBtn" class="fav-filter" type="button">★ 관심만</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="all" type="button">전체</button>
+      <button class="tab" data-tab="store" type="button">스튜디오 상가</button>
+      <button class="tab" data-tab="rtms" type="button">실거래가</button>
+      <button class="tab" data-tab="auction" type="button">경매·공매</button>
+      <button class="tab" data-tab="comp" type="button">주변 스튜디오</button>
+    </div>
+    <div class="subchips" id="subchips" style="display:none;"></div>
+  </div>
+
+    <div id="content">
+    <section class="sec" data-sec="store">
+      <div class="section-head"><h2>스튜디오 · 상가 신규 매물</h2><span class="cnt" data-cnt="store">방배·내방·이수 11건</span></div>
+      <div class="grid">
+      <article class="card" data-sec="store" data-id="st-981553" data-sub="지하층" data-hay="방배역 도보 4분 방음 스튜디오 (방배로 60) 보 2,000만 / 월 190만 권리금 2,500만(협의) · 관리비 20만 · 지하 1층 · 전용 132.23㎡(40평) · 독립 룸 4개 · 주차 1대 · 댄스/촬영 가능 스튜디오 양도 네모 #981553 지하층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">스튜디오 양도</span>
+            <span class="badge b-gray">지하층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-981553" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배역 도보 4분 방음 스튜디오 (방배로 60)</h3>
+        <div class="price">보 2,000만 / 월 190만</div>
+        <div class="meta">권리금 2,500만(협의) · 관리비 20만 · 지하 1층 · 전용 132.23㎡(40평) · 독립 룸 4개 · 주차 1대 · 댄스/촬영 가능</div>
+        <div class="card-foot">
+          <span class="src">네모 #981553</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/share/store/981553">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-949702" data-sub="지하층" data-hay="내방역 인근 지하 1층 연습실 (무권리) 보 3,500만 / 월 200만 지하 1층 · 전용 130.68㎡(39평) · 무권리 · 기존 연습실 시설 보유 연습실 시설 有 네모 #949702 지하층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">연습실 시설 有</span>
+            <span class="badge b-gray">지하층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-949702" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">내방역 인근 지하 1층 연습실 (무권리)</h3>
+        <div class="price">보 3,500만 / 월 200만</div>
+        <div class="meta">지하 1층 · 전용 130.68㎡(39평) · 무권리 · 기존 연습실 시설 보유</div>
+        <div class="card-foot">
+          <span class="src">네모 #949702</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/station/%EB%B0%A9%EB%B0%B0%EC%97%AD?page=3">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-941935" data-sub="지하층" data-hay="방배역 서울고교사거리 대로변 지하 1층 보 3,000만 / 월 220만 지하 1층 · 전용 138.84㎡(42평) · 층고 3.5m · 무권리 층고 3.5m 네모 #941935 지하층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">층고 3.5m</span>
+            <span class="badge b-gray">지하층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-941935" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배역 서울고교사거리 대로변 지하 1층</h3>
+        <div class="price">보 3,000만 / 월 220만</div>
+        <div class="meta">지하 1층 · 전용 138.84㎡(42평) · 층고 3.5m · 무권리</div>
+        <div class="card-foot">
+          <span class="src">네모 #941935</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/station/%EB%B0%A9%EB%B0%B0%EC%97%AD?page=3">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-984231" data-sub="고층" data-hay="방배역 지상 6층 전용 57평 공실 보 1억 / 월 430만 지상 6층 · 전용 191㎡(57.8평) · 무권리 공실 · 넓은 홀 구성 적합 고층 무권리 네모 #984231 고층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">고층 무권리</span>
+            <span class="badge b-gray">고층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-984231" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배역 지상 6층 전용 57평 공실</h3>
+        <div class="price">보 1억 / 월 430만</div>
+        <div class="meta">지상 6층 · 전용 191㎡(57.8평) · 무권리 공실 · 넓은 홀 구성 적합</div>
+        <div class="card-foot">
+          <span class="src">네모 #984231</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/station/%EB%B0%A9%EB%B0%B0%EC%97%AD">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-984234" data-sub="고층" data-hay="이수역(방배동) 지상 6층 전용 60평 보 1억 / 월 420만 지상 6층 · 전용 201.46㎡(60.9평) · 주차 가능 · 엘리베이터 있음 고층 주차·승강기 네모 #984234 고층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">고층 주차·승강기</span>
+            <span class="badge b-gray">고층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-984234" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">이수역(방배동) 지상 6층 전용 60평</h3>
+        <div class="price">보 1억 / 월 420만</div>
+        <div class="meta">지상 6층 · 전용 201.46㎡(60.9평) · 주차 가능 · 엘리베이터 있음</div>
+        <div class="card-foot">
+          <span class="src">네모 #984234</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/area/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%B0%A9%EB%B0%B0%EB%8F%99">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-984232" data-sub="고층" data-hay="방배역 지상 3층 전용 60평 공실 보 1억 / 월 430만 지상 3층 · 전용 198.35㎡(60평) · 무권리 · 이전·확장 실속형 3층 무권리 네모 #984232 고층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">3층 무권리</span>
+            <span class="badge b-gray">고층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-984232" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배역 지상 3층 전용 60평 공실</h3>
+        <div class="price">보 1억 / 월 430만</div>
+        <div class="meta">지상 3층 · 전용 198.35㎡(60평) · 무권리 · 이전·확장 실속형</div>
+        <div class="card-foot">
+          <span class="src">네모 #984232</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/station/%EB%B0%A9%EB%B0%B0%EC%97%AD">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-968747" data-sub="고층" data-hay="방배역 지상 7층 전용 59평 보 1억 5,000만 / 월 1,000만 지상 7층 · 전용 194.17㎡(58.7평) · 상층부 뷰/채광 확보 7층 최고층급 네모 #968747 고층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">7층 최고층급</span>
+            <span class="badge b-gray">고층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-968747" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배역 지상 7층 전용 59평</h3>
+        <div class="price">보 1억 5,000만 / 월 1,000만</div>
+        <div class="meta">지상 7층 · 전용 194.17㎡(58.7평) · 상층부 뷰/채광 확보</div>
+        <div class="card-foot">
+          <span class="src">네모 #968747</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/station/%EB%B0%A9%EB%B0%B0%EC%97%AD">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-978963" data-sub="지하층" data-hay="방배카페골목 지하 1층 전용 32평 보 1,500만 / 월 200만 지하 1층 · 전용 105.6㎡(32평) · 무권리 공실 · 이수역 생활권 카페골목 b1 네모 #978963 지하층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">카페골목 B1</span>
+            <span class="badge b-gray">지하층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-978963" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배카페골목 지하 1층 전용 32평</h3>
+        <div class="price">보 1,500만 / 월 200만</div>
+        <div class="meta">지하 1층 · 전용 105.6㎡(32평) · 무권리 공실 · 이수역 생활권</div>
+        <div class="card-foot">
+          <span class="src">네모 #978963</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/area/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%B0%A9%EB%B0%B0%EB%8F%99">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-gn1279" data-sub="지하층" data-hay="방배동 구반포·동작역 신축 주상복합 b1 보 2,828만~ / 월 283만~ b101~b105호 (전용 22.6~80.5평) · 평당 12.5만 · 2025.10 준공 · 1층(24.7~32.3평)도 공실 2025 신축 무권리 강남1번지 #1279 지하층">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">2025 신축 무권리</span>
+            <span class="badge b-gray">지하층</span>
+          </div>
+          <button class="fav-btn" data-fav="st-gn1279" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배동 구반포·동작역 신축 주상복합 B1</h3>
+        <div class="price">보 2,828만~ / 월 283만~</div>
+        <div class="meta">B101~B105호 (전용 22.6~80.5평) · 평당 12.5만 · 2025.10 준공 · 1층(24.7~32.3평)도 공실</div>
+        <div class="card-foot">
+          <span class="src">강남1번지 #1279</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.gn1st.com/blog.php?p=1279">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-75087" data-sub="매매" data-hay="방배역 3번출구 지하 1층 전층 매매 매매 18억 지하 1층/5층 · 전용 127.9㎡(38.7평) · 공급 47.8평 · 엘리베이터 있음 · 주차 6대 · 2016년 준공 상가 매매 위시스부동산 매매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">상가 매매</span>
+            <span class="badge b-gray">매매</span>
+          </div>
+          <button class="fav-btn" data-fav="st-75087" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배역 3번출구 지하 1층 전층 매매</h3>
+        <div class="price">매매 18억</div>
+        <div class="meta">지하 1층/5층 · 전용 127.9㎡(38.7평) · 공급 47.8평 · 엘리베이터 있음 · 주차 6대 · 2016년 준공</div>
+        <div class="card-foot">
+          <span class="src">위시스부동산</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://wishes.co.kr/map/75087">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="store" data-id="st-971689" data-sub="매매" data-hay="사당역·방배동 레미안 지하상가 매매 매매 2억 지하 1층 · 전용 57.5㎡(17.4평) · 소형 작업실/임대 검토용 소액 매매 네모 #971689 매매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">소액 매매</span>
+            <span class="badge b-gray">매매</span>
+          </div>
+          <button class="fav-btn" data-fav="st-971689" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">사당역·방배동 레미안 지하상가 매매</h3>
+        <div class="price">매매 2억</div>
+        <div class="meta">지하 1층 · 전용 57.5㎡(17.4평) · 소형 작업실/임대 검토용</div>
+        <div class="card-foot">
+          <span class="src">네모 #971689</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.nemoapp.kr/store/station/%EB%B0%A9%EB%B0%B0%EC%97%AD">원문 보기 ↗</a>
+        </div>
+      </article>
+      </div>
+      <div class="empty" data-empty="store" style="display:none;">조건에 맞는 상가 매물이 없어요.</div>
+    </section>
+
+    <section class="sec" data-sec="rtms">
+      <div class="section-head"><h2>국토부 실거래가 (아파트 · 빌라)</h2><span class="cnt" data-cnt="rtms">방배동 10건</span></div>
+      <div class="summary-row" data-rtms-summary>
+        <div class="mini-stat"><div class="l">아파트 매매 중위</div><div class="v">22.7억</div><div class="n">평당 7,425만 · 12개월</div></div>
+        <div class="mini-stat"><div class="l">아파트 전세 중위</div><div class="v">9.5억</div><div class="n">전세가율 45~47%</div></div>
+        <div class="mini-stat"><div class="l">빌라 평균 매매</div><div class="v">6.6억</div><div class="n">전용 평당 4,399~5,679만</div></div>
+        <div class="mini-stat"><div class="l">빌라 전·월세 중앙</div><div class="v">3억 / 60만</div><div class="n">월세 보증금 1억 기준</div></div>
+      </div>
+      <div class="grid">
+      <article class="card" data-sec="rtms" data-id="rt-ws-high" data-sub="아파트" data-hay="방배우성 84.95㎡ · 7층 매매 23억 (+16.2%) 직전 최고 대비 +3억 2,000만 · 계약 2026.11.25 · 확인 2026.12.23 신고가 국토부 rtms · 부벅터 아파트">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-red">신고가</span>
+            <span class="badge b-gray">아파트</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-ws-high" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배우성 84.95㎡ · 7층</h3>
+        <div class="price">매매 23억 (+16.2%)</div>
+        <div class="meta">직전 최고 대비 +3억 2,000만 · 계약 2026.11.25 · 확인 2026.12.23</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 부벅터</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://bubeokteo.com/region?dong=%EB%B0%A9%EB%B0%B0%EB%8F%99&amp;sido=%EC%84%9C%EC%9A%B8&amp;sigungu=%EC%84%9C%EC%B4%88%EA%B5%AC">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-lch" data-sub="아파트" data-hay="롯데캐슬헤론 169.08㎡ · 7층 전세 14억 계약 2026.12.18 · 대표 매매 중위 21억 5,000만(95.7㎡) 전세 최신 국토부 rtms · 값지기 아파트">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">전세 최신</span>
+            <span class="badge b-gray">아파트</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-lch" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">롯데캐슬헤론 169.08㎡ · 7층</h3>
+        <div class="price">전세 14억</div>
+        <div class="meta">계약 2026.12.18 · 대표 매매 중위 21억 5,000만(95.7㎡)</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 값지기</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://gapjigi.com/realty/11650/%EB%B0%A9%EB%B0%B0%EB%8F%99/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-hh" data-sub="아파트" data-hay="방배한화 84.74㎡ · 11층 전세 8억 계약 2026.12.18 · 대표 매매 중위 21억(84.7㎡) 전세 최신 국토부 rtms · 값지기 아파트">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">전세 최신</span>
+            <span class="badge b-gray">아파트</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-hh" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배한화 84.74㎡ · 11층</h3>
+        <div class="price">전세 8억</div>
+        <div class="meta">계약 2026.12.18 · 대표 매매 중위 21억(84.7㎡)</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 값지기</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://gapjigi.com/realty/11650/%EB%B0%A9%EB%B0%B0%EB%8F%99/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-ws-rent" data-sub="아파트" data-hay="방배우성 80.2㎡ · 2층 월세 5억 / 120만 계약 2026.12.16 · 방배동 아파트 월세 중앙값 4억5,500 / 160만 월세 최신 국토부 rtms · 값지기 아파트">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">월세 최신</span>
+            <span class="badge b-gray">아파트</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-ws-rent" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배우성 80.2㎡ · 2층</h3>
+        <div class="price">월세 5억 / 120만</div>
+        <div class="meta">계약 2026.12.16 · 방배동 아파트 월세 중앙값 4억5,500 / 160만</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 값지기</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://gapjigi.com/realty/11650/%EB%B0%A9%EB%B0%B0%EB%8F%99/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-arte" data-sub="아파트" data-hay="롯데캐슬아르떼 (2013년 · 105건/년) 매매 34.7억 / 전세 14.2억 전용 121.6㎡ 기준 대표 중위가 · 최근 12개월 거래량 1위 단지 대표 단지 국토부 rtms · 서울하우징 아파트">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">대표 단지</span>
+            <span class="badge b-gray">아파트</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-arte" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">롯데캐슬아르떼 (2013년 · 105건/년)</h3>
+        <div class="price">매매 34.7억 / 전세 14.2억</div>
+        <div class="meta">전용 121.6㎡ 기준 대표 중위가 · 최근 12개월 거래량 1위 단지</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 서울하우징</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://housing.tyrannoapartment.com/apt/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%B0%A9%EB%B0%B0%EB%8F%99/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-gran" data-sub="아파트" data-hay="방배그랑자이 (2021년 · 75건/년) 매매 34억 / 전세 14억 전용 85㎡ 기준 대표 중위가 · 방배아트자이 25억/9.5억(60㎡) 대표 단지 국토부 rtms · 서울하우징 아파트">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">대표 단지</span>
+            <span class="badge b-gray">아파트</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-gran" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배그랑자이 (2021년 · 75건/년)</h3>
+        <div class="price">매매 34억 / 전세 14억</div>
+        <div class="meta">전용 85㎡ 기준 대표 중위가 · 방배아트자이 25억/9.5억(60㎡)</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 서울하우징</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://housing.tyrannoapartment.com/apt/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%B0%A9%EB%B0%B0%EB%8F%99/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-isuvil" data-sub="빌라" data-hay="이수빌 (방배동 768-22) · 4층/5층 5억 6,600만 / 5억 5,500만 전용 48.1㎡ · 대지권 28.5㎡ · 계약 2026.12.08 / 12.03 빌라 매매 국토부 rtms · ambitstock 빌라">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">빌라 매매</span>
+            <span class="badge b-gray">빌라</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-isuvil" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">이수빌 (방배동 768-22) · 4층/5층</h3>
+        <div class="price">5억 6,600만 / 5억 5,500만</div>
+        <div class="meta">전용 48.1㎡ · 대지권 28.5㎡ · 계약 2026.12.08 / 12.03</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · ambitstock</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://property.ambitstock.com/villa/11650-oiqsap/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-wonju" data-sub="빌라" data-hay="원주빌라 · 1층 8억 9,000만 전용 73.84㎡ · 대지권 55.25㎡ · 계약 2026.12.03 빌라 매매 국토부 rtms · ambitstock 빌라">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">빌라 매매</span>
+            <span class="badge b-gray">빌라</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-wonju" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">원주빌라 · 1층</h3>
+        <div class="price">8억 9,000만</div>
+        <div class="meta">전용 73.84㎡ · 대지권 55.25㎡ · 계약 2026.12.03</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · ambitstock</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://property.ambitstock.com/villa/11650-oiqsap/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-b1villa" data-sub="빌라" data-hay="방배동 451-37 · 지하 1층 4억 9,870만 전용 46.9㎡ · 대지권 33.67㎡ · 계약 2026.11.16 지하층 빌라 국토부 rtms · ambitstock 빌라">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">지하층 빌라</span>
+            <span class="badge b-gray">빌라</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-b1villa" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배동 451-37 · 지하 1층</h3>
+        <div class="price">4억 9,870만</div>
+        <div class="meta">전용 46.9㎡ · 대지권 33.67㎡ · 계약 2026.11.16</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · ambitstock</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://property.ambitstock.com/villa/11650-oiqsap/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="rtms" data-id="rt-gold" data-sub="빌라" data-hay="골드애플하우스 / 명성팰리스 / 신영빌라 전세 2.5억 · 4.83억 / 월 3억·10만 계약 2026.12.17~18 · 방배 원룸 월세 중앙값 3,000 / 60만 빌라 전·월세 국토부 rtms · 값지기 빌라">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">빌라 전·월세</span>
+            <span class="badge b-gray">빌라</span>
+          </div>
+          <button class="fav-btn" data-fav="rt-gold" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">골드애플하우스 / 명성팰리스 / 신영빌라</h3>
+        <div class="price">전세 2.5억 · 4.83억 / 월 3억·10만</div>
+        <div class="meta">계약 2026.12.17~18 · 방배 원룸 월세 중앙값 3,000 / 60만</div>
+        <div class="card-foot">
+          <span class="src">국토부 RTMS · 값지기</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://gapjigi.com/realty/11650/%EB%B0%A9%EB%B0%B0%EB%8F%99/">원문 보기 ↗</a>
+        </div>
+      </article>
+      </div>
+      <div class="empty" data-empty="rtms" style="display:none;">조건에 맞는 실거래 항목이 없어요.</div>
+    </section>
+
+    <section class="sec" data-sec="auction">
+      <div class="section-head"><h2>법원 경매 · 온비드 공매</h2><span class="cnt" data-cnt="auction">서초구 10건</span></div>
+      <div class="grid">
+      <article class="card" data-sec="auction" data-id="au-103169-1" data-sub="경매" data-hay="방배동 1038 상가동 1층 1호 (2025타경103169) 최저 14억 820만 (100%) 전용 68.25㎡ · 서울중앙지법 · 매각기일 2027-01-05 · 주의: 위반건축물 등재 및 재건축 추진위 구성 신건 · d-13 옥션노트 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">신건 · D-13</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-103169-1" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배동 1038 상가동 1층 1호 (2025타경103169)</h3>
+        <div class="price">최저 14억 820만 (100%)</div>
+        <div class="meta">전용 68.25㎡ · 서울중앙지법 · 매각기일 2027-01-05 · 주의: 위반건축물 등재 및 재건축 추진위 구성</div>
+        <div class="card-foot">
+          <span class="src">옥션노트</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://auctionnote.kr/auction/262200">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-103169-2" data-sub="경매" data-hay="방배동 1038 상가동 4층 7호 외 (2025타경103169[2]) 최저 16억 5,000만 (100%) 전용 207.58㎡(62.8평) · 대지권 52.9평 · 방배역 인근 · 매각기일 2027-01-05 신건 · d-13 나이스옥션 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">신건 · D-13</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-103169-2" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배동 1038 상가동 4층 7호 외 (2025타경103169[2])</h3>
+        <div class="price">최저 16억 5,000만 (100%)</div>
+        <div class="meta">전용 207.58㎡(62.8평) · 대지권 52.9평 · 방배역 인근 · 매각기일 2027-01-05</div>
+        <div class="card-foot">
+          <span class="src">나이스옥션</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://niceauction.co.kr/auction/detail/2112354605261127870">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-4115" data-sub="경매" data-hay="방배노블루체서리풀 상가·근린 (2025타경4115) 최저 3억 2,600만 (감 5.1억) 매각기일 2027-01-06 · 최근 실거래 4.8억(2026.08) 참고 유찰 2회 · 64% 경매고 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">유찰 2회 · 64%</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-4115" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배노블루체서리풀 상가·근린 (2025타경4115)</h3>
+        <div class="price">최저 3억 2,600만 (감 5.1억)</div>
+        <div class="meta">매각기일 2027-01-06 · 최근 실거래 4.8억(2026.08) 참고</div>
+        <div class="card-foot">
+          <span class="src">경매고</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://kyungmaego.com/region/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-100080" data-sub="경매" data-hay="반포스테이3차리버뷰 상가·근린 (2026타경100080) 최저 2억 4,000만 (감 3억) 서울중앙지법 · 매각기일 2027-01-06 유찰 1회 · 80% 경매고 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">유찰 1회 · 80%</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-100080" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">반포스테이3차리버뷰 상가·근린 (2026타경100080)</h3>
+        <div class="price">최저 2억 4,000만 (감 3억)</div>
+        <div class="meta">서울중앙지법 · 매각기일 2027-01-06</div>
+        <div class="card-foot">
+          <span class="src">경매고</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://kyungmaego.com/region/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-103005" data-sub="경매" data-hay="서초어반하이오피스텔 1층 107호 (2025타경103005) 최저 4억 4,237만 (감 10.8억) 서초구 서초동 1601-10 · 매각기일 2026-12-24 10:00 (임박) 유찰 4회 · 41% 미공 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-red">유찰 4회 · 41%</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-103005" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">서초어반하이오피스텔 1층 107호 (2025타경103005)</h3>
+        <div class="price">최저 4억 4,237만 (감 10.8억)</div>
+        <div class="meta">서초구 서초동 1601-10 · 매각기일 2026-12-24 10:00 (임박)</div>
+        <div class="card-foot">
+          <span class="src">미공</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://migong.kr/region/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C/%EC%84%9C%EC%B4%88%EA%B5%AC/%EC%83%81%EA%B0%80">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-103308" data-sub="경매" data-hay="서초동 1330-16 비201호 쇼핑몰 (2025타경103308) 최저 37억 9,120만 (감 47.4억) 서울중앙지법 · 매각기일 2026-12-24 10:00 (임박) 유찰 2회 · 80% 미공 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">유찰 2회 · 80%</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-103308" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">서초동 1330-16 비201호 쇼핑몰 (2025타경103308)</h3>
+        <div class="price">최저 37억 9,120만 (감 47.4억)</div>
+        <div class="meta">서울중앙지법 · 매각기일 2026-12-24 10:00 (임박)</div>
+        <div class="card-foot">
+          <span class="src">미공</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://migong.kr/region/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C/%EC%84%9C%EC%B4%88%EA%B5%AC/%EC%83%81%EA%B0%80">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-102495" data-sub="경매" data-hay="서초동 1665-4 2층 203호 (2025타경102495) 최저 5,436만 (감 3.24억) 서울중앙지법 · 매각기일 2027-01-12 · 다회 유찰 사유(권리·관리비) 확인 필수 유찰 8회 · 17% 미공 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-red">유찰 8회 · 17%</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-102495" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">서초동 1665-4 2층 203호 (2025타경102495)</h3>
+        <div class="price">최저 5,436만 (감 3.24억)</div>
+        <div class="meta">서울중앙지법 · 매각기일 2027-01-12 · 다회 유찰 사유(권리·관리비) 확인 필수</div>
+        <div class="card-foot">
+          <span class="src">미공</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://migong.kr/region/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C/%EC%84%9C%EC%B4%88%EA%B5%AC/%EC%83%81%EA%B0%80">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-120935" data-sub="경매" data-hay="방배디오슈페리움1 오피스텔 (2024타경120935) 최저 1,438만 (감 3.27억) 매각기일 2026-12-24 · 특수권리/선순위 보증금 등 원문 필수 확인 유찰 14회 · 4% 경매고 경매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-red">유찰 14회 · 4%</span>
+            <span class="badge b-gray">경매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-120935" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배디오슈페리움1 오피스텔 (2024타경120935)</h3>
+        <div class="price">최저 1,438만 (감 3.27억)</div>
+        <div class="meta">매각기일 2026-12-24 · 특수권리/선순위 보증금 등 원문 필수 확인</div>
+        <div class="card-foot">
+          <span class="src">경매고</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://kyungmaego.com/region/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-045642" data-sub="공매" data-hay="양재동 215 패션관 1140호 외 일괄 (2023-0800-045642) 최저 95억 3,930만 (97%) 유찰 31회 · 결과대기 · 서초구 상가 공매 총 6건(신탁 4 · 일반 1 · 압류 1) 온비드 공매 온비드 · 미공 공매">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">온비드 공매</span>
+            <span class="badge b-gray">공매</span>
+          </div>
+          <button class="fav-btn" data-fav="au-045642" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">양재동 215 패션관 1140호 외 일괄 (2023-0800-045642)</h3>
+        <div class="price">최저 95억 3,930만 (97%)</div>
+        <div class="meta">유찰 31회 · 결과대기 · 서초구 상가 공매 총 6건(신탁 4 · 일반 1 · 압류 1)</div>
+        <div class="card-foot">
+          <span class="src">온비드 · 미공</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://migong.kr/region/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C/%EC%84%9C%EC%B4%88%EA%B5%AC/%EC%83%81%EA%B0%80">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="auction" data-id="au-sold" data-sub="낙찰참고" data-hay="방배동 서초라임스 3층 301호 / 방배파크빌 지1층 6.7억(113%) / 3.65억(219%) 서초라임스 2026.12.22 낙찰(전용 25.6평) · 방배파크빌 b1 2026.10.14 낙찰 최근 낙찰 미공 · 나이스옥션 낙찰참고">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">최근 낙찰</span>
+            <span class="badge b-gray">낙찰참고</span>
+          </div>
+          <button class="fav-btn" data-fav="au-sold" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">방배동 서초라임스 3층 301호 / 방배파크빌 지1층</h3>
+        <div class="price">6.7억(113%) / 3.65억(219%)</div>
+        <div class="meta">서초라임스 2026.12.22 낙찰(전용 25.6평) · 방배파크빌 B1 2026.10.14 낙찰</div>
+        <div class="card-foot">
+          <span class="src">미공 · 나이스옥션</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://niceauction.co.kr/auction/detail/2076804181112390052">원문 보기 ↗</a>
+        </div>
+      </article>
+      </div>
+      <div class="empty" data-empty="auction" style="display:none;">조건에 맞는 경·공매 물건이 없어요.</div>
+    </section>
+
+    <section class="sec" data-sec="comp">
+      <div class="section-head"><h2>주변 상권 · 경쟁 스튜디오</h2><span class="cnt" data-cnt="comp">방배·서초 13곳</span></div>
+      <div class="grid">
+      <article class="card" data-sec="comp" data-id="cp-dion" data-sub="" data-hay="라운지 오브 디온 (lounge of dion) 평점 4.7 (14건) 방배로 108 휴먼빌딩 b1 · 화~토 10:00~22:00 · 댄스스포츠 전문 내 스튜디오 기준점">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-green">내 스튜디오</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-dion" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">라운지 오브 디온 (Lounge Of DION)</h3>
+        <div class="price">평점 4.7 (14건)</div>
+        <div class="meta">방배로 108 휴먼빌딩 B1 · 화~토 10:00~22:00 · 댄스스포츠 전문</div>
+        <div class="card-foot">
+          <span class="src">기준점</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://loungeofdion.com/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-chaesang" data-sub="" data-hay="채상묵무용연구소 평점 5.0 (1건) 방배1동 924-6 (방배역 인근) · 02-525-5012 초근접 플레이스 정보">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">초근접</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-chaesang" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">채상묵무용연구소</h3>
+        <div class="price">평점 5.0 (1건)</div>
+        <div class="meta">방배1동 924-6 (방배역 인근) · 02-525-5012</div>
+        <div class="card-foot">
+          <span class="src">플레이스 정보</span>
+          
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-hojin" data-sub="" data-hay="마블러스호진댄스학원 월 평균 11만 (74반) 방배천로16길 17 1층 · 전체 정원 합계 1,776명 · 월 3~26.5만 대형 정원 학원비연구소">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-blue">대형 정원</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-hojin" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">마블러스호진댄스학원</h3>
+        <div class="price">월 평균 11만 (74반)</div>
+        <div class="meta">방배천로16길 17 1층 · 전체 정원 합계 1,776명 · 월 3~26.5만</div>
+        <div class="card-foot">
+          <span class="src">학원비연구소</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://hagwonbilab.com/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%8C%84%EC%8A%A4%ED%95%99%EC%9B%90/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-pivot" data-sub="" data-hay="피봇스튜디오 방배점 정원 192명 효령로33길 55 3층 (방배역 3번 출구 인근) · 트레이너 17명 · 오디션 특화 실용무용·입시 당근 · 교육청">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">실용무용·입시</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-pivot" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">피봇스튜디오 방배점</h3>
+        <div class="price">정원 192명</div>
+        <div class="meta">효령로33길 55 3층 (방배역 3번 출구 인근) · 트레이너 17명 · 오디션 특화</div>
+        <div class="card-foot">
+          <span class="src">당근 · 교육청</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.daangn.com/kr/local-profile/%ED%94%BC%EB%B4%87%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4-mtha5rauvhk9/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-jg" data-sub="" data-hay="jg 댄스 스튜디오 (내방역) 시간당 12,000원 내방역 7번출구 1분 b1 · 66㎡(약 20평) · 10×6m · 주차 3대 대관 경쟁 스페이스클라우드">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">대관 경쟁</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-jg" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">JG 댄스 스튜디오 (내방역)</h3>
+        <div class="price">시간당 12,000원</div>
+        <div class="meta">내방역 7번출구 1분 B1 · 66㎡(약 20평) · 10×6m · 주차 3대</div>
+        <div class="card-foot">
+          <span class="src">스페이스클라우드</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.spacecloud.kr/space/74063">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-dancepl" data-sub="" data-hay="댄스플 방배연습실 (내방역) 시간당 5,000~10,000원 방배1동 898-9 b1 · 11×6m · 24시간 운영 · 주차 불가 대관 경쟁 플레이스허브">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">대관 경쟁</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-dancepl" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">댄스플 방배연습실 (내방역)</h3>
+        <div class="price">시간당 5,000~10,000원</div>
+        <div class="meta">방배1동 898-9 B1 · 11×6m · 24시간 운영 · 주차 불가</div>
+        <div class="card-foot">
+          <span class="src">플레이스허브</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://placehub.co.kr/places/1869">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-ever" data-sub="" data-hay="에버댄스스포츠아카데미 월 평균 20만 (2반) 서초동 서운로 32 4층 전체 · 시간당 16,670원 댄스스포츠 학원비연구소">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">댄스스포츠</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-ever" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">에버댄스스포츠아카데미</h3>
+        <div class="price">월 평균 20만 (2반)</div>
+        <div class="meta">서초동 서운로 32 4층 전체 · 시간당 16,670원</div>
+        <div class="card-foot">
+          <span class="src">학원비연구소</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://hagwonbilab.com/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%8C%84%EC%8A%A4%ED%95%99%EC%9B%90/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-lyceum" data-sub="" data-hay="리세움댄스스포츠학원 월 평균 8만 (20반) 양재동 남부순환로 2634-8 201호 · 월 5~16만 댄스스포츠 학원비연구소">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-amber">댄스스포츠</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-lyceum" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">리세움댄스스포츠학원</h3>
+        <div class="price">월 평균 8만 (20반)</div>
+        <div class="meta">양재동 남부순환로 2634-8 201호 · 월 5~16만</div>
+        <div class="card-foot">
+          <span class="src">학원비연구소</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://hagwonbilab.com/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%8C%84%EC%8A%A4%ED%95%99%EC%9B%90/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-hy" data-sub="" data-hay="에이치와이댄스학원 월 평균 11만 (12반) 효령로31길 10 3층(방배동) · 월 10~65만 방배 학원 학원비연구소">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">방배 학원</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-hy" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">에이치와이댄스학원</h3>
+        <div class="price">월 평균 11만 (12반)</div>
+        <div class="meta">효령로31길 10 3층(방배동) · 월 10~65만</div>
+        <div class="card-foot">
+          <span class="src">학원비연구소</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://hagwonbilab.com/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%8C%84%EC%8A%A4%ED%95%99%EC%9B%90/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-flat9" data-sub="" data-hay="플랫나인댄스학원 (본원·분원) 월 평균 13.5만 효령로34길 76 3·4층 · 분원(방배로4길 5 3층) 정원 230명 방배 학원 학원비연구소">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">방배 학원</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-flat9" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">플랫나인댄스학원 (본원·분원)</h3>
+        <div class="price">월 평균 13.5만</div>
+        <div class="meta">효령로34길 76 3·4층 · 분원(방배로4길 5 3층) 정원 230명</div>
+        <div class="card-foot">
+          <span class="src">학원비연구소</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://hagwonbilab.com/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%8C%84%EC%8A%A4%ED%95%99%EC%9B%90/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-2dj" data-sub="" data-hay="투디제이(2dj)댄스학원 월 평균 16만 (8반) 방배로37길 11 2층(방배동) · 월 9~30만 방배 학원 학원비연구소">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">방배 학원</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-2dj" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">투디제이(2DJ)댄스학원</h3>
+        <div class="price">월 평균 16만 (8반)</div>
+        <div class="meta">방배로37길 11 2층(방배동) · 월 9~30만</div>
+        <div class="card-foot">
+          <span class="src">학원비연구소</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://hagwonbilab.com/%EC%84%9C%EC%9A%B8/%EC%84%9C%EC%B4%88%EA%B5%AC/%EB%8C%84%EC%8A%A4%ED%95%99%EC%9B%90/">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-allthat" data-sub="" data-hay="올댓댄스 / 댄스피버스튜디오 평점 5.0 방배동 477-1 b1 (24시간) · 방배중앙로 24 b1 (02-535-7909) 방배 b1 플레이스 정보">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">방배 B1</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-allthat" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">올댓댄스 / 댄스피버스튜디오</h3>
+        <div class="price">평점 5.0</div>
+        <div class="meta">방배동 477-1 B1 (24시간) · 방배중앙로 24 B1 (02-535-7909)</div>
+        <div class="card-foot">
+          <span class="src">플레이스 정보</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://cafe.daum.net/allthatdance1">원문 보기 ↗</a>
+        </div>
+      </article>
+      <article class="card" data-sec="comp" data-id="cp-enpaz" data-sub="" data-hay="en paz studio (탱고/소셜) 평점 4.6 (19건) 반포대로30길 82 우서빌딩 b1 · 010-2017-4933 서초 b1 플레이스 정보">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge b-gray">서초 B1</span>
+            
+          </div>
+          <button class="fav-btn" data-fav="cp-enpaz" type="button" aria-label="관심 표시">☆</button>
+        </div>
+        <h3 class="title">En Paz Studio (탱고/소셜)</h3>
+        <div class="price">평점 4.6 (19건)</div>
+        <div class="meta">반포대로30길 82 우서빌딩 B1 · 010-2017-4933</div>
+        <div class="card-foot">
+          <span class="src">플레이스 정보</span>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://cafe.naver.com/novatango">원문 보기 ↗</a>
+        </div>
+      </article>
+      </div>
+      <div class="empty" data-empty="comp" style="display:none;">조건에 맞는 스튜디오가 없어요.</div>
+    </section>
+  </div>
+
+  <section class="sources-card">
+    <strong>데이터 출처 (2026.12.23 수집)</strong><br>
+    • <strong>상가 신규 매물</strong>: 네모(방배역 155건·방배동 396건), 위시스부동산, 강남1번지부동산<br>
+    • <strong>국토부 실거래가</strong>: 국토교통부 실거래가 공개시스템(RTMS) 집계(실거래가Pro · 값지기 · 서울하우징 · 부벅터 · 부동산귀인)<br>
+    • <strong>경매 · 공매</strong>: 대법원 법원경매정보 · 캠코 온비드 집계(미공 · 나이스옥션 · 옥션노트 · 경매고 · 랜드펄스)<br>
+    • <strong>주변 상권 · 학원</strong>: 플레이스 공개 정보, 서울시교육청·나이스 학원비 공개(학원비연구소), 스페이스클라우드<br>
+    * 실제 계약·입찰 전 원문 공고, 건축물대장, 등기부, 현장을 반드시 확인하세요.
+  </section>
+</div>
+
+<script>
+const SUB_OPTS = {
+  store: ['전체', '지하층', '고층', '매매'],
+  rtms: ['전체', '아파트', '빌라'],
+  auction: ['전체', '경매', '공매', '낙찰참고'],
+  comp: []
+};
+const LABELS = {
+  store: '방배·내방·이수 ',
+  rtms: '방배동 ',
+  auction: '서초구 ',
+  comp: '방배·서초 '
+};
+const UNITS = { store: '건', rtms: '건', auction: '건', comp: '곳' };
+
+let currentTab = sessionStorage.getItem('re_tab') || 'all';
+let currentSub = sessionStorage.getItem('re_sub') || '전체';
+let favOnly = false;
+let query = '';
+
+function isFav(id) { return localStorage.getItem('fav:' + id) === '1'; }
+function syncFavBtn(btn, id) {
+  const on = isFav(id);
+  btn.classList.toggle('on', on);
+  btn.textContent = on ? '★' : '☆';
+}
+document.querySelectorAll('.fav-btn').forEach(btn => {
+  const id = btn.dataset.fav;
+  syncFavBtn(btn, id);
+  btn.addEventListener('click', () => {
+    const k = 'fav:' + id;
+    if (localStorage.getItem(k) === '1') localStorage.removeItem(k);
+    else localStorage.setItem(k, '1');
+    syncFavBtn(btn, id);
+    if (favOnly) applyFilter();
+  });
+});
+
+function renderSubchips() {
+  const box = document.getElementById('subchips');
+  const opts = SUB_OPTS[currentTab] || [];
+  if (!opts.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  if (!opts.includes(currentSub)) currentSub = '전체';
+  box.style.display = 'flex';
+  box.innerHTML = opts.map(o =>
+    `<button class="chip ${o === currentSub ? 'active' : ''}" data-sub="${o}" type="button">${o}</button>`
+  ).join('');
+  box.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSub = btn.dataset.sub;
+      sessionStorage.setItem('re_sub', currentSub);
+      renderSubchips();
+      applyFilter();
+    });
+  });
+}
+
+function applyFilter() {
+  ['store', 'rtms', 'auction', 'comp'].forEach(sec => {
+    const secEl = document.querySelector(`.sec[data-sec="${sec}"]`);
+    const tabShow = currentTab === 'all' || currentTab === sec;
+    if (!tabShow) {
+      secEl.style.display = 'none';
+      return;
+    }
+    let count = 0;
+    secEl.querySelectorAll('.card').forEach(card => {
+      const subOk = currentTab !== sec || currentSub === '전체' || card.dataset.sub === currentSub;
+      const favOk = !favOnly || isFav(card.dataset.id);
+      const qOk = !query || card.dataset.hay.includes(query);
+      const vis = subOk && favOk && qOk;
+      card.style.display = vis ? '' : 'none';
+      if (vis) count++;
+    });
+    const cntEl = secEl.querySelector(`[data-cnt="${sec}"]`);
+    if (cntEl) cntEl.textContent = LABELS[sec] + count + UNITS[sec];
+    const emptyEl = secEl.querySelector(`[data-empty="${sec}"]`);
+    if (emptyEl) emptyEl.style.display = count === 0 ? '' : 'none';
+    secEl.style.display = (count > 0 || currentTab === sec) ? '' : 'none';
+  });
+}
+
+document.querySelectorAll('#tabs .tab').forEach(btn => {
+  btn.classList.toggle('active', btn.dataset.tab === currentTab);
+  btn.addEventListener('click', () => {
+    currentTab = btn.dataset.tab;
+    currentSub = '전체';
+    sessionStorage.setItem('re_tab', currentTab);
+    sessionStorage.setItem('re_sub', '전체');
+    document.querySelectorAll('#tabs .tab').forEach(t => t.classList.toggle('active', t === btn));
+    renderSubchips();
+    applyFilter();
+  });
+});
+
+document.getElementById('q').addEventListener('input', e => {
+  query = e.target.value.trim().toLowerCase();
+  applyFilter();
+});
+document.getElementById('favBtn').addEventListener('click', () => {
+  favOnly = !favOnly;
+  document.getElementById('favBtn').classList.toggle('active', favOnly);
+  applyFilter();
+});
+
+renderSubchips();
+applyFilter();
+</script>
+</body>
+</html>
