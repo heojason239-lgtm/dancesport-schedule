@@ -1477,8 +1477,7 @@ document.querySelectorAll('.copy-btn[data-copy-url]').forEach(btn => {
     const title = card?.querySelector('.title')?.textContent?.trim() || '';
     const price = card?.querySelector('.price')?.textContent?.trim() || '';
     const url = btn.dataset.copyUrl;
-    const text = [title, price, url].filter(Boolean).join('
-');
+    const text = [title, price, url].filter(Boolean).join('\n');
     copyText(text, btn, '됨 ✓');
   });
 });
@@ -1494,5 +1493,16 @@ if (copySel) copySel.addEventListener('click', () => {
 });
 </script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="copy-modal-bg" id="copyModalBg" role="dialog" aria-modal="true" aria-label="링크 복사">
+    <div class="copy-modal">
+      <h3 id="copyModalTitle">복사해서 보내기</h3>
+      <p id="copyModalDesc">아래 글자를 길게 눌러 복사하세요.</p>
+      <textarea id="copyModalText" readonly></textarea>
+      <div class="copy-modal-actions">
+        <button type="button" id="copyModalSelect">전체 선택</button>
+        <button type="button" class="primary" id="copyModalClose">닫기</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
